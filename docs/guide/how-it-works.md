@@ -42,10 +42,12 @@ $prepositions = implode('|', $quotedPrepositions); // "a|v|o"
 The main pattern that matches prepositions:
 
 ```regex
-/(\s|^|>|;|quotationMarks)(prepositions)\s+(?=[^>]*(<|$))/iu
+/(?:>|(?<![^<>]))[^<>]++(?=>)(*SKIP)(*FAIL)|(\s|^|>|;|quotationMarks)(prepositions)\s+/iu
 ```
 
 Let's break it down:
+
+- `(?:>|(?<![^<>]))[^<>]++(?=>)(*SKIP)(*FAIL)` - Skips text inside an HTML tag, see [Skipping text inside tags](#skipping-text-inside-tags)
 
 - `(\s|^|>|;|quotationMarks)` - Matches one of:
   - `\s` - whitespace
@@ -57,8 +59,6 @@ Let's break it down:
 - `(prepositions)` - Matches any of the prepositions
 
 - `\s+` - Matches one or more spaces after the preposition
-
-- `(?=[^>]*(<|$))` - Lookahead assertion ensuring we're not inside an HTML tag
 
 - `/iu` flags:
   - `i` - Case-insensitive matching
@@ -113,11 +113,11 @@ When processing HTML content, we must ensure that:
 2. Prepositions in HTML attributes are **not** replaced
 3. Only prepositions in actual text content are replaced
 
-### The Lookahead Solution
+### Skipping text inside tags
 
-The lookahead assertion `(?=[^>]*(<|$))` ensures we only match prepositions that are:
-- Followed by characters that are NOT `>` (not inside a tag)
-- Until we reach either `<` (start of next tag) or end of string
+A preposition is inside a tag when the next `<` or `>` after it is `>`. The first alternative of the pattern, `(?:>|(?<![^<>]))[^<>]++(?=>)(*SKIP)(*FAIL)`, finds such text: starting right after a `<` or `>` (or at the start of the text), or at a `>`, it takes the text up to the next `<` or `>` and, when that character is `>`, skips it without a match (`(*SKIP)(*FAIL)` continues the search at the `>`). Everything else is text outside tags, where the second alternative replaces the prepositions.
+
+The alternative runs only at those positions, so every part of the text is read a constant number of times and `formatText()` takes time proportional to the length of the text.
 
 Example:
 
@@ -265,6 +265,6 @@ The pattern is applied twice to handle consecutive prepositions. For most texts,
 - Caching results
 - Using escape markers to skip sections that don't need processing
 
-### HTML Complexity
+### Linear Time
 
-The lookahead assertion adds some overhead when processing HTML. For plain text, consider using a prepositioner with simpler patterns if you need maximum performance.
+The time grows linearly with the length of the text, with or without HTML: a megabyte of text takes a few tens of milliseconds. Versions before 5.0 checked "not inside a tag" with a lookahead that scanned to the next tag after every preposition, which got slow on long texts without tags ([#47](https://github.com/tomaj/prepositioner/issues/47)).
