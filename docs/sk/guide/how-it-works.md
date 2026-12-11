@@ -120,6 +120,21 @@ Príklad:
 - Za `v` v `/path/v/url` nasleduje `/url">`, kde je `>`, takže sa nenahradí.
 - Za `v` v „Text v článku“ nasleduje „ článku“, kde až po zatváraciu značku nie je `>`, takže sa nahradí.
 
+### Kód a predformátované elementy
+
+Obsah elementov `<script>`, `<style>`, `<pre>`, `<code>`, `<kbd>`, `<samp>` a `<textarea>` a HTML komentáre (`<!-- … -->`) zostanú bez zmeny. `&nbsp;` by v nich pokazilo vložený JavaScript alebo CSS (`var a&nbsp;= 1` je syntaktická chyba), prípadne zmenilo ukážku kódu, príkaz pre shell alebo hodnotu formulára. Pred nahradením sa text rozdelí podľa týchto elementov (názov značky môže mať ľubovoľnú veľkosť písmen, s atribútmi aj bez nich) a upravia sa iba časti mimo nich. Element bez zatváracej značky zostane nedotknutý až do konca textu.
+
+```php
+$prepositioner = Factory::build('slovak');
+
+echo $prepositioner->formatText('<p>Spustite v termináli:</p><pre><code>cd do adresára</code></pre>');
+// <p>Spustite v&nbsp;termináli:</p><pre><code>cd do adresára</code></pre>
+```
+
+::: info Od verzie 5.0
+Vo verzii 4.x sa tieto elementy upravovali ako ktorýkoľvek iný text.
+:::
+
 ## Podpora Unicode
 
 ### Modifikátor `/u`

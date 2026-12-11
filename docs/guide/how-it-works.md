@@ -120,6 +120,21 @@ Example:
 - The `v` in `/path/v/url` is followed by `/url">`, which contains `>`, so it's not matched
 - The `v` in "Text v článku" is followed by " článku", which doesn't contain `>` until the closing tag, so it's matched
 
+### Code and Preformatted Elements
+
+The content of `<script>`, `<style>`, `<pre>`, `<code>`, `<kbd>`, `<samp>` and `<textarea>`, and HTML comments (`<!-- … -->`), is returned unchanged. A `&nbsp;` there would break inline JavaScript or CSS (`var a&nbsp;= 1` is a syntax error) or change a code sample, a shell command or a form value. Before the replacement runs, the text is split on these elements (tag names in any letter case, with or without attributes); only the parts outside them are formatted. An element without its closing tag is left untouched to the end of the text.
+
+```php
+$prepositioner = Factory::build('slovak');
+
+echo $prepositioner->formatText('<p>Spustite v termináli:</p><pre><code>cd do adresára</code></pre>');
+// <p>Spustite v&nbsp;termináli:</p><pre><code>cd do adresára</code></pre>
+```
+
+::: info Since 5.0
+In 4.x these elements were formatted like any other text.
+:::
+
 ## Unicode Support
 
 ### The `/u` Modifier

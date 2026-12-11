@@ -37,7 +37,7 @@ $prepositioner = new Prepositioner(['a', 'v', 'o'], '***'); // Custom escape str
 public function formatText(string $text): string
 ```
 
-Processes the input text and replaces spaces after prepositions with non-breaking spaces.
+Processes the input text and replaces spaces after prepositions with non-breaking spaces. HTML tags and attributes are kept; the content of `<script>`, `<style>`, `<pre>`, `<code>`, `<kbd>`, `<samp>`, `<textarea>` and HTML comments is returned unchanged (since 5.0).
 
 **Parameters:**
 - `$text` (string) - The text to process
