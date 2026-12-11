@@ -46,7 +46,7 @@ jobs:
         working-directory: docs
 
       - name: Audit npm dependencies
-        run: npm audit
+        run: npm audit --audit-level=low
         working-directory: docs
 
       - name: Every page in English and Slovak

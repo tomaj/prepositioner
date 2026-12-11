@@ -56,7 +56,7 @@ Wrap it in the escape string (`#####` by default, or the second argument of the 
 
 ## How fast is it?
 
-It runs a few regular expressions over the text, so the time grows linearly with the length. Create the `Prepositioner` once and reuse it. Very large inputs can hit the PCRE limits (`pcre.backtrack_limit`); `formatText()` then throws `PrepositionerException`, see [Error handling](./examples/error-handling).
+It runs a few regular expressions over the text, so the time grows with its length; an article takes milliseconds. Create the `Prepositioner` once and reuse it, and limit the size of untrusted input. Very large inputs can hit the PCRE limits (`pcre.backtrack_limit`); `formatText()` then throws `PrepositionerException`, see [Error handling](./examples/error-handling).
 
 ## My language is missing
 

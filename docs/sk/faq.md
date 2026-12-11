@@ -56,7 +56,7 @@ Obaľte ju escapovacím reťazcom (predvolene `#####`, prípadne druhý argument
 
 ## Aké je to rýchle?
 
-Nad textom sa spustí niekoľko regulárnych výrazov, takže čas rastie lineárne s dĺžkou textu. `Prepositioner` vytvorte raz a používajte opakovane. Veľmi dlhé vstupy môžu naraziť na limity PCRE (`pcre.backtrack_limit`); `formatText()` potom vyhodí `PrepositionerException`, pozrite [Spracovanie chýb](./examples/error-handling).
+Nad textom sa spustí niekoľko regulárnych výrazov, takže čas rastie s dĺžkou textu; článok sa spracuje za niekoľko milisekúnd. `Prepositioner` vytvorte raz a používajte opakovane a veľkosť nedôveryhodného vstupu obmedzte. Veľmi dlhé vstupy môžu naraziť na limity PCRE (`pcre.backtrack_limit`); `formatText()` potom vyhodí `PrepositionerException`, pozrite [Spracovanie chýb](./examples/error-handling).
 
 ## Môj jazyk chýba
 
