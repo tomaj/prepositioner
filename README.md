@@ -1,223 +1,61 @@
-Prepositioner
-=============
-PHP Prepositioner for replacing prepositions with &amp;nbsp; after preposition
+<img src="docs/public/logo.svg" alt="" width="72" height="72" align="left">
 
-[![CI](https://github.com/tomaj/prepositioner/actions/workflows/ci.yml/badge.svg)](https://github.com/tomaj/prepositioner/actions/workflows/ci.yml)
-[![Documentation](https://img.shields.io/badge/docs-online-blue.svg)](https://tomaj.github.io/prepositioner/)
-[![Latest Stable Version](https://poser.pugx.org/tomaj/prepositioner/v/stable.svg)](https://packagist.org/packages/tomaj/prepositioner)
-[![Total Downloads](https://poser.pugx.org/tomaj/prepositioner/downloads)](https://packagist.org/packages/tomaj/prepositioner)
-[![PHP Version](https://img.shields.io/packagist/php-v/tomaj/prepositioner)](https://packagist.org/packages/tomaj/prepositioner)
-[![License](https://poser.pugx.org/tomaj/prepositioner/license.svg)](https://packagist.org/packages/tomaj/prepositioner)
+# Prepositioner
 
-📚 **[Read the full documentation →](https://tomaj.github.io/prepositioner/)**
+**Binds short prepositions to the following word with a non-breaking space in Slovak, Czech and Romanian text and HTML.**
 
-## Supported Languages
+**Documentation: https://tomaj.github.io/prepositioner/**
 
-- **Slovak** (slovenčina)
-- **Czech** (čeština)
-- **Romanian** (română)
-- **Empty** (no prepositions)
+[Getting started](https://tomaj.github.io/prepositioner/guide/getting-started) · [Languages](https://tomaj.github.io/prepositioner/guide/languages) · [Examples](https://tomaj.github.io/prepositioner/guide/examples) · [API reference](https://tomaj.github.io/prepositioner/api/reference) · [Changelog](https://tomaj.github.io/prepositioner/changelog)
 
-Installation
-------------
+[![Latest Stable Version](https://img.shields.io/packagist/v/tomaj/prepositioner.svg)](https://packagist.org/packages/tomaj/prepositioner)
+[![CI](https://github.com/tomaj/prepositioner/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/tomaj/prepositioner/actions/workflows/ci.yml?query=branch%3Amaster)
+[![Coverage Status](https://coveralls.io/repos/github/tomaj/prepositioner/badge.svg?branch=master)](https://coveralls.io/github/tomaj/prepositioner?branch=master)
+[![PHPStan](https://img.shields.io/badge/PHPStan-level%20max-brightgreen.svg)](https://phpstan.org/)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/tomaj/prepositioner/badge)](https://scorecard.dev/viewer/?uri=github.com/tomaj/prepositioner)
+[![Documentation](https://img.shields.io/badge/docs-online-4f46e5.svg)](https://tomaj.github.io/prepositioner/)
+[![License](https://img.shields.io/packagist/l/tomaj/prepositioner.svg)](LICENSE)
+[![PHP Version](https://img.shields.io/badge/php-%5E8.4-777bb4.svg)](https://www.php.net/)
 
-Install package via composer:
+## What is Prepositioner?
 
-``` bash
-$ composer require tomaj/prepositioner
-```
+Slovak and Czech typography does not allow a one-letter preposition or conjunction (`v`, `k`, `s`, `a`, `i` …) at the end of a line. Prepositioner replaces the space after such words with `&nbsp;`, so the browser moves them to the next line together with the following word:
+
+- built-in lists for **Slovak**, **Czech** and **Romanian**, or your own list of words,
+- HTML-aware: tags and attributes stay untouched, and the content of `<script>`, `<style>`, `<pre>`, `<code>`, `<kbd>`, `<samp>`, `<textarea>` and comments is left as it is,
+- Unicode-aware and case-insensitive (`V`, `Či`, `În`), handles consecutive prepositions (`a v dome`),
+- no runtime dependencies.
+
+## Installation
 
 Requires PHP 8.4 or newer.
 
-Usage
------
-
-Simple usage without *Factory* is very simple:
-
-``` php
-$prepositioner = new Tomaj\Prepositioner\Prepositioner(['one', 'two']);
-$prepositioner->formatText($inputText);
+```bash
+composer require tomaj/prepositioner
 ```
 
-This example replaces all occurrences of *'one'* or *'two'* strings in ```$inputText``` as *'one&amp;nbsp;'* and *'two&amp;nbsp;'*.
+## Usage
 
-For using with *Factory* which contains language support try:
+```php
+use Tomaj\Prepositioner\Factory;
+use Tomaj\Prepositioner\Language;
 
-``` php
-$prepositioner = Tomaj\Prepositioner\Factory::build('slovak');
-$prepositioner->formatText($inputText);
+$prepositioner = Factory::build(Language::Slovak);
+
+echo $prepositioner->formatText('<p>Stretneme sa v sobotu a v nedeľu.</p>');
+// <p>Stretneme sa v&nbsp;sobotu a&nbsp;v&nbsp;nedeľu.</p>
 ```
 
-Extending
----------
+Framework integrations (Nette/Latte, Twig, Laravel, Symfony), custom word lists, escaping single words, adding a language and the full API are described in the **[documentation](https://tomaj.github.io/prepositioner/)**. Upgrading from an older major version: [UPGRADE-5.0.md](UPGRADE-5.0.md), [UPGRADE-4.0.md](UPGRADE-4.0.md).
 
-For new language support you need to implement new language class which implements *LanguageInterface* with prepositions. See *SlovakLanguage* for details. For detailed instructions, see [CONTRIBUTING.md](CONTRIBUTING.md#adding-new-language-support).
+## Contributing
 
+Contributions are welcome, new languages especially. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
 
-Integrations
-------------
+## Security
 
-### Nette / Latte
+Do not report security vulnerabilities in public issues. See [SECURITY.md](SECURITY.md); it also explains why `formatText()` is not an HTML sanitizer.
 
-Register Prepositioner as a Latte filter:
+## License
 
-``` php
-$latte = new Latte\Engine();
-$prepositioner = \Tomaj\Prepositioner\Factory::build('slovak');
-
-$latte->addFilter('prepositions', fn($text) => $prepositioner->formatText($text));
-```
-
-Then use in templates:
-
-``` latte
-<p>{$text|prepositions|noescape}</p>
-```
-
-### Twig
-
-Register as a Twig filter:
-
-``` php
-$twig = new \Twig\Environment($loader);
-$prepositioner = \Tomaj\Prepositioner\Factory::build('czech');
-
-$twig->addFilter(new \Twig\TwigFilter('prepositions', 
-    fn($text) => $prepositioner->formatText($text),
-    ['is_safe' => ['html']]
-));
-```
-
-Then use in templates:
-
-``` twig
-<p>{{ text|prepositions }}</p>
-```
-
-### Laravel
-
-Register in a service provider:
-
-``` php
-// app/Providers/AppServiceProvider.php
-public function register()
-{
-    $this->app->singleton(\Tomaj\Prepositioner\Prepositioner::class, function () {
-        return \Tomaj\Prepositioner\Factory::build(config('app.locale'));
-    });
-}
-```
-
-Then use via dependency injection or facade:
-
-``` php
-class ArticleController extends Controller
-{
-    public function show(Article $article, \Tomaj\Prepositioner\Prepositioner $prepositioner)
-    {
-        $formatted = $prepositioner->formatText($article->content);
-        return view('article.show', compact('formatted'));
-    }
-}
-```
-
-### Symfony
-
-Register as a service in `services.yaml`:
-
-``` yaml
-services:
-    Tomaj\Prepositioner\Prepositioner:
-        factory: ['Tomaj\Prepositioner\Factory', 'build']
-        arguments: ['%kernel.default_locale%']
-```
-
-Then use via autowiring:
-
-``` php
-class ArticleController extends AbstractController
-{
-    #[Route('/article/{id}')]
-    public function show(Article $article, Prepositioner $prepositioner): Response
-    {
-        $formatted = $prepositioner->formatText($article->getContent());
-        return $this->render('article/show.html.twig', [
-            'content' => $formatted,
-        ]);
-    }
-}
-```
-
-
-Development
------------
-
-Run tests and code quality checks:
-
-``` bash
-composer test          # Run PHPUnit tests
-composer phpcs         # Check code style (PHP-CS-Fixer)
-composer cs-fix        # Fix coding standards automatically
-composer phpstan       # Run static analysis
-composer check         # Run all checks (phpcs, phpstan, rector, test)
-```
-
-
-Upgrade
--------
-
-**From version 3 to 4**
-
-⚠️ **Breaking Changes:**
-- **Minimum PHP version is now 8.2** (was 7.2)
-- **Unicode behavior change**: All regex patterns now use `/u` modifier for proper UTF-8 support
-  - Prepositions with diacritics and capital letters outside ASCII now work correctly (e.g., "Či", "În")
-  - If you relied on ASCII-only behavior, this may change results
-- **Exception handling**: `Prepositioner::formatText()` now throws `PrepositionerException` on regex errors
-  - Previously it would silently return the original text
-  - Wrap calls in try-catch if you need to handle errors
-- **Factory validation**: `Factory::build()` now validates that language classes implement `LanguageInterface`
-  - Custom language classes must properly implement the interface
-
-**Other changes:**
-- Updated to PHPUnit 10/11
-- Coding standard updated to PSR-12
-- Added PHPStan static analysis with strict rules
-- Improved regex safety with proper `preg_quote()` usage
-- Comprehensive test coverage (≥90%)
-
-**From version 2 to 3**
-- Minimum PHP version is **7.2** (not 7.3 as previously stated)
-- If you are using custom *Language* file from outside or from this repository (and don't use `Tomaj\Prepositioner\Factory`), you have to change namespace from `\Tomaj\Prepositioner\Languages\MyLanguage` to `\Tomaj\Prepositioner\Language\MyLanguage`
-- New version includes `declare(strict_types=1);` in all files
-
-Contributing
-------------
-
-Contributions are welcome! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for details.
-
-This project adheres to the [Contributor Covenant Code of Conduct](CODE_OF_CONDUCT.md). By participating, you are expected to uphold this code.
-
-We appreciate:
-- Bug reports and fixes
-- New language support
-- Documentation improvements
-- Code quality enhancements
-
-
-Security
---------
-
-If you discover any security-related issues, please email tomasmajer@gmail.com instead of using the issue tracker. See [SECURITY.md](SECURITY.md) for more details.
-
-
-License
--------
-
-The MIT License (MIT). Please see [LICENSE](LICENSE) for more information.
-
-
-Known Issues
-------------
-
-1. Each new language has to be in *Tomaj\Prepositioner\Language* namespace if you would like to use Factory
+MIT. See [LICENSE](LICENSE).

@@ -6,6 +6,14 @@ Thank you for considering contributing to Prepositioner! This document provides 
 
 This project adheres to the [Contributor Covenant Code of Conduct](CODE_OF_CONDUCT.md). By participating, you are expected to uphold this code. Please report unacceptable behavior to tomasmajer@gmail.com.
 
+## Security
+
+Do not report security vulnerabilities in public issues. Use [private vulnerability reporting](https://github.com/tomaj/prepositioner/security/advisories/new); see [SECURITY.md](SECURITY.md).
+
+## Supported PHP versions
+
+The minimum is PHP 8.4. CI requires PHP 8.4 (also with `--prefer-lowest`), 8.5 and 8.6, and runs the PHP 8.7 nightly without failing the build.
+
 ## How Can I Contribute?
 
 ### Reporting Bugs
@@ -40,8 +48,9 @@ declare(strict_types=1);
 
 namespace Tomaj\Prepositioner\Language;
 
-class EnglishLanguage implements LanguageInterface
+final class EnglishLanguage implements LanguageInterface
 {
+    #[\Override]
     public function prepositions(): array
     {
         return [
@@ -68,8 +77,9 @@ use Tomaj\Prepositioner\Language\LanguageInterface;
 use Tomaj\Prepositioner\Tests\LanguageTestCase;
 
 #[CoversClass(EnglishLanguage::class)]
-class EnglishLanguageTest extends LanguageTestCase
+final class EnglishLanguageTest extends LanguageTestCase
 {
+    #[\Override]
     protected function createLanguage(): LanguageInterface
     {
         return new EnglishLanguage();
@@ -95,9 +105,11 @@ The `LanguageTestCase` base class automatically verifies that your language:
 - All prepositions are unique (no duplicates)
 - Prepositions contain only valid characters (letters, spaces, hyphens, apostrophes)
 
-3. **Update the README** with the new language in the usage section
+3. **Add a case to the `Language` enum** (`src/Prepositioner/Language.php`) and its `definition()`.
 
-4. **Open a pull request** or [create a language support request issue](https://github.com/tomaj/prepositioner/issues/new?template=language_support.md)
+4. **Update the documentation** in English and Slovak: the language list in `docs/guide/languages.md` and `docs/sk/guide/languages.md`, and the README feature list. The full walkthrough is in the [adding a language guide](https://tomaj.github.io/prepositioner/guide/adding-language).
+
+5. **Open a pull request** or [request the language](https://github.com/tomaj/prepositioner/issues/new?template=language_support.yml)
 
 ### Pull Requests
 
@@ -222,6 +234,10 @@ composer infection    # mutation testing, run separately
 - Use the imperative mood ("Move cursor to..." not "Moves cursor to...")
 - Limit the first line to 72 characters or less
 - Reference issues and pull requests when applicable
+
+## Releasing
+
+Releases are tagged by the maintainer; see [RELEASING.md](RELEASING.md).
 
 ## License
 

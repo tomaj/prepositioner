@@ -260,7 +260,7 @@ When opening the PR, include:
 
 ## Alternative: Language Support Request
 
-If you don't want to implement it yourself, you can [create a language support request issue](https://github.com/tomaj/prepositioner/issues/new?template=language_support.md) describing:
+If you don't want to implement it yourself, you can [create a language support request issue](https://github.com/tomaj/prepositioner/issues/new?template=language_support.yml) describing:
 
 - The language you'd like to see supported
 - Why you need it

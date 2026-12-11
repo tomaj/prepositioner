@@ -1,9 +1,9 @@
-.idea
-vendor
+/vendor/
+/build/
+/.phpunit.cache/
+/.php-cs-fixer.cache
 composer.lock
-.phpunit.cache/
-.phpstan.cache/
-build/
-docs/node_modules
-docs/.vitepress/dist
-docs/.vitepress/cache
+docs/node_modules/
+docs/.vitepress/dist/
+docs/.vitepress/cache/
+.idea/

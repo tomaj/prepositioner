@@ -260,7 +260,7 @@ Pri otváraní PR uveďte:
 
 ## Alternatíva: žiadosť o podporu jazyka
 
-Ak to nechcete implementovať sami, môžete [založiť issue so žiadosťou o podporu jazyka](https://github.com/tomaj/prepositioner/issues/new?template=language_support.md) a v ňom opísať:
+Ak to nechcete implementovať sami, môžete [založiť issue so žiadosťou o podporu jazyka](https://github.com/tomaj/prepositioner/issues/new?template=language_support.yml) a v ňom opísať:
 
 - jazyk, ktorý by ste chceli mať podporovaný,
 - prečo ho potrebujete,

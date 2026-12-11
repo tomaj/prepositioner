@@ -1,6 +1,6 @@
 {
     "name": "tomaj/prepositioner",
-    "description": "Preposition replace library for Slovak, Czech, and Romanian languages with HTML support",
+    "description": "Binds short prepositions to the following word with a non-breaking space in Slovak, Czech and Romanian text and HTML.",
     "license": "MIT",
     "type": "library",
     "keywords": [
@@ -23,6 +23,13 @@
             "homepage": "http://www.tomaj.sk/"
         }
     ],
+    "homepage": "https://tomaj.github.io/prepositioner/",
+    "support": {
+        "issues": "https://github.com/tomaj/prepositioner/issues",
+        "source": "https://github.com/tomaj/prepositioner",
+        "docs": "https://tomaj.github.io/prepositioner/",
+        "security": "https://github.com/tomaj/prepositioner/security/policy"
+    },
     "require": {
         "php": "^8.4"
     },
@@ -90,23 +97,5 @@
             "infection/extension-installer": true
         },
         "sort-packages": true
-    },
-    "support": {
-        "issues": "https://github.com/tomaj/prepositioner/issues",
-        "source": "https://github.com/tomaj/prepositioner",
-        "security": "https://github.com/tomaj/prepositioner/security/policy"
-    },
-    "archive": {
-        "exclude": [
-            "/tests",
-            "/.github",
-            "/phpstan.neon",
-            "/phpunit.xml",
-            "/infection.json5",
-            "/.gitattributes",
-            "/.gitignore",
-            "/CONTRIBUTING.md",
-            "/CODE_OF_CONDUCT.md"
-        ]
     }
 }
