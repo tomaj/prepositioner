@@ -1,0 +1,10 @@
+{
+    "name": "acme/error-handling",
+    "description": "Handles the exceptions of tomaj/prepositioner",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.4",
+        "tomaj/prepositioner": "dev-master"
+    }
+}

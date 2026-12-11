@@ -43,11 +43,22 @@ final class EnglishLanguage implements LanguageInterface
 
 A language that ships with the package also gets a case in the `Tomaj\Prepositioner\Language` enum (`src/Prepositioner/Language.php`), so `Factory::build(Language::English)` and the case-insensitive `Factory::build('english')` work:
 
-```php
-case English = 'english';
+<!-- snippet: skip -->
 
-// in definition():
-self::English => new EnglishLanguage(),
+```php
+enum Language: string
+{
+    // ...
+    case English = 'english';
+
+    public function definition(): LanguageInterface
+    {
+        return match ($this) {
+            // ...
+            self::English => new EnglishLanguage(),
+        };
+    }
+}
 ```
 
 A class you keep in your own project needs no enum case: `Factory::build('english')` falls back to the class `Tomaj\Prepositioner\Language\EnglishLanguage` (the name must then match the class name's case after the first letter), or skip the factory and use `new Prepositioner((new EnglishLanguage())->prepositions())`.
@@ -142,6 +153,8 @@ The `LanguageTestCase` base class automatically verifies:
 
 Add tests that verify language-specific requirements:
 
+<!-- snippet: skip -->
+
 ```php
 <?php
 
@@ -176,6 +189,8 @@ public function testPrepositionsAreLowercase(): void
 
 Create a test that verifies the language works with the Factory:
 
+<!-- snippet: skip -->
+
 ```php
 <?php
 
@@ -194,6 +209,8 @@ public function testFactoryIntegration(): void
 ### Test with Real Sentences
 
 Add tests with actual sentences in the language:
+
+<!-- snippet: skip -->
 
 ```php
 <?php

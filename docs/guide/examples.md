@@ -20,7 +20,12 @@ $text = "Išiel som do obchodu v meste.";
 $result = $prepositioner->formatText($text);
 
 echo $result;
-// Output: "Išiel som do&nbsp;obchodu v&nbsp;meste."
+```
+
+<!-- snippet: output -->
+
+```text
+Išiel som do&nbsp;obchodu v&nbsp;meste.
 ```
 
 ### Case Insensitivity
@@ -37,7 +42,12 @@ $text = "V Praze a v Brně. A také v Ostravě.";
 $result = $prepositioner->formatText($text);
 
 echo $result;
-// Output: "V&nbsp;Praze a&nbsp;v&nbsp;Brně. A&nbsp;také v&nbsp;Ostravě."
+```
+
+<!-- snippet: output -->
+
+```text
+V&nbsp;Praze a&nbsp;v&nbsp;Brně. A&nbsp;také v&nbsp;Ostravě.
 ```
 
 ### Multiple Consecutive Prepositions
@@ -54,7 +64,12 @@ $text = "Text a o more text a o even more.";
 $result = $prepositioner->formatText($text);
 
 echo $result;
-// Output: "Text a&nbsp;o&nbsp;more text a&nbsp;o&nbsp;even more."
+```
+
+<!-- snippet: output -->
+
+```text
+Text a&nbsp;o&nbsp;more text a&nbsp;o&nbsp;even more.
 ```
 
 ## HTML Content
@@ -73,7 +88,12 @@ $html = '<p>Text v elemente.</p><div>Ďalší text v ďalšom elemente.</div>';
 $result = $prepositioner->formatText($html);
 
 echo $result;
-// Output: "<p>Text v&nbsp;elemente.</p><div>Ďalší text v&nbsp;ďalšom elemente.</div>"
+```
+
+<!-- snippet: output -->
+
+```text
+<p>Text v&nbsp;elemente.</p><div>Ďalší text v&nbsp;ďalšom elemente.</div>
 ```
 
 ### HTML Attributes Are Preserved
@@ -90,7 +110,12 @@ $html = '<a href="/path/v/url">Link v texte</a>';
 $result = $prepositioner->formatText($html);
 
 echo $result;
-// Output: "<a href="/path/v/url">Link v&nbsp;texte</a>"
+```
+
+<!-- snippet: output -->
+
+```text
+<a href="/path/v/url">Link v&nbsp;texte</a>
 ```
 
 ### Complex HTML with Multiple Elements
@@ -129,7 +154,12 @@ $text = "The book is on a table in the room.";
 $result = $prepositioner->formatText($text);
 
 echo $result;
-// Output: "The&nbsp;book is on&nbsp;a&nbsp;table in&nbsp;the&nbsp;room."
+```
+
+<!-- snippet: output -->
+
+```text
+The&nbsp;book is on&nbsp;a&nbsp;table in&nbsp;the&nbsp;room.
 ```
 
 ### Custom Escape String
@@ -146,7 +176,12 @@ $text = "Slovo v texte ale nie ***v*** tomto prípade.";
 $result = $prepositioner->formatText($text);
 
 echo $result;
-// Output: "Slovo v&nbsp;texte ale nie v tomto prípade."
+```
+
+<!-- snippet: output -->
+
+```text
+Slovo v&nbsp;texte ale nie v tomto prípade.
 ```
 
 ### Empty Language (No Prepositions)
@@ -163,7 +198,12 @@ $text = "Any text with words.";
 $result = $prepositioner->formatText($text);
 
 echo $result;
-// Output: "Any text with words." (unchanged)
+```
+
+<!-- snippet: output -->
+
+```text
+Any text with words.
 ```
 
 ## Framework Integration
@@ -171,6 +211,8 @@ echo $result;
 ### Nette / Latte
 
 Register Prepositioner as a Latte filter:
+
+<!-- snippet: skip -->
 
 ```php
 <?php
@@ -190,6 +232,8 @@ Then use in templates:
 ### Twig
 
 Register as a Twig filter:
+
+<!-- snippet: skip -->
 
 ```php
 <?php
@@ -213,6 +257,8 @@ Then use in templates:
 
 Register in a service provider:
 
+<!-- snippet: skip -->
+
 ```php
 <?php
 
@@ -226,6 +272,8 @@ public function register()
 ```
 
 Then use via dependency injection:
+
+<!-- snippet: skip -->
 
 ```php
 <?php
@@ -252,6 +300,8 @@ services:
 ```
 
 Then use via autowiring:
+
+<!-- snippet: skip -->
 
 ```php
 <?php
@@ -321,7 +371,12 @@ class BlogPost
 $post = new BlogPost();
 $content = '<h1>Článok o Slovensku</h1><p>Slovensko je krajina v strednej Európe.</p>';
 echo $post->getFormattedContent($content);
-// Output: "<h1>Článok o&nbsp;Slovensku</h1><p>Slovensko je krajina v&nbsp;strednej Európe.</p>"
+```
+
+<!-- snippet: output -->
+
+```text
+<h1>Článok o&nbsp;Slovensku</h1><p>Slovensko je krajina v&nbsp;strednej Európe.</p>
 ```
 
 ### Email Template Processing

@@ -48,7 +48,12 @@ $text = "Išiel som v sobotu do obchodu s priateľom.";
 $result = $prepositioner->formatText($text);
 
 echo $result;
-// Output: "Išiel som v&nbsp;sobotu do&nbsp;obchodu s&nbsp;priateľom."
+```
+
+<!-- snippet: output -->
+
+```text
+Išiel som v&nbsp;sobotu do&nbsp;obchodu s&nbsp;priateľom.
 ```
 
 ## Čeština
@@ -87,7 +92,12 @@ $text = "Byl jsem v Praze a v Brně před týdnem.";
 $result = $prepositioner->formatText($text);
 
 echo $result;
-// Output: "Byl jsem v&nbsp;Praze a&nbsp;v&nbsp;Brně před&nbsp;týdnem."
+```
+
+<!-- snippet: output -->
+
+```text
+Byl jsem v&nbsp;Praze a&nbsp;v&nbsp;Brně před&nbsp;týdnem.
 ```
 
 ## Rumunčina
@@ -128,7 +138,12 @@ $text = "Merg la București cu prietenii pentru vacanță.";
 $result = $prepositioner->formatText($text);
 
 echo $result;
-// Output: "Merg la&nbsp;București cu&nbsp;prietenii pentru&nbsp;vacanță."
+```
+
+<!-- snippet: output -->
+
+```text
+Merg la&nbsp;București cu&nbsp;prietenii pentru&nbsp;vacanță.
 ```
 
 ## Prázdny jazyk
@@ -145,7 +160,12 @@ $text = "Any text with any words.";
 $result = $prepositioner->formatText($text);
 
 echo $result;
-// Output: "Any text with any words." (no changes)
+```
+
+<!-- snippet: output -->
+
+```text
+Any text with any words.
 ```
 
 Hodí sa do testov alebo vtedy, keď potrebujete inštanciu Prepositionera, ale text sa nemá nijako upravovať.

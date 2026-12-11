@@ -1,0 +1,11 @@
+{
+    "name": "acme/twig",
+    "description": "A Twig filter that binds prepositions in templates with tomaj/prepositioner",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.4",
+        "tomaj/prepositioner": "dev-master",
+        "twig/twig": "^3.0"
+    }
+}

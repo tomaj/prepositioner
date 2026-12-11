@@ -36,7 +36,7 @@ You will receive an acknowledgement within 14 days.
 
 We follow coordinated disclosure. Please give us time to prepare a fix before discussing the issue in public.
 
-When a fix is ready, we publish a [GitHub Security Advisory](https://github.com/tomaj/prepositioner/security/advisories) and record the security fix in the [CHANGELOG](CHANGELOG.md).
+When a fix is ready, we publish a [GitHub Security Advisory](https://github.com/tomaj/prepositioner/security/advisories) and record the security fix in the [CHANGELOG](https://github.com/tomaj/prepositioner/blob/master/CHANGELOG.md).
 
 ## Security considerations
 

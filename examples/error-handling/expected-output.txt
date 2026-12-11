@@ -1,0 +1,8 @@
+Tomaj\Prepositioner\LanguageNotExistsException: Language class '\Tomaj\Prepositioner\Language\KlingonLanguage' does not exist
+sk: a&nbsp;v&nbsp;dome
+cs: a&nbsp;v&nbsp;dome
+en: a v dome
+Tomaj\Prepositioner\PrepositionerException: preg_replace failed: Malformed UTF-8 data
+a&nbsp;v&nbsp;dome
+a v dome
+496465207620e8617365

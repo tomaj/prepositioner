@@ -1,37 +1,80 @@
 name: Deploy Documentation
 
 on:
-  push:
+  workflow_run:
+    workflows: ["CI"]
+    types:
+      - completed
     branches:
       - master
-      - 'docs-archive/*'
-    paths:
-      - 'docs/**'
-      - 'CHANGELOG.md'
-      - '.github/workflows/docs.yml'
-    tags:
-      - '*'
   pull_request:
-    paths:
-      - 'docs/**'
-      - 'CHANGELOG.md'
-      - '.github/workflows/docs.yml'
+    branches: [master]
+  push:
+    branches: [master]
+  # rebuilds the site (current docs and the docs-archive/* branches) without a new CI run
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.event_name == 'pull_request' && format('docs-{0}', github.ref) || 'pages' }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ${{ (github.event_name == 'workflow_run' || github.event_name == 'workflow_dispatch') && 'pages' || format('docs-checks-{0}', github.ref) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'push' }}
 
 jobs:
-  build:
-    name: Build Documentation
+  links:
+    name: Docs build and links
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
 
     steps:
       - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: docs/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+        working-directory: docs
+
+      - name: Audit npm dependencies
+        run: npm audit --audit-level=low
+        working-directory: docs
+
+      - name: Every page in English and Slovak
+        run: python3 scripts/check-locales.py
+        working-directory: docs
+
+      - name: Check links on the built site
+        run: bash scripts/check-links.sh
+        working-directory: docs
+
+  build:
+    name: Build Documentation
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    if: |
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master') || (
+        github.event_name == 'workflow_run' &&
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.head_branch == 'master')
+
+    steps:
+      - name: Checkout code
+        # workflow_run runs from the default branch. Do not check out
+        # workflow_run.head_sha: Scorecard treats that as an untrusted checkout.
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
@@ -45,90 +88,62 @@ jobs:
           cache-dependency-path: docs/package-lock.json
 
       - name: Setup Pages
-        if: github.event_name != 'pull_request'
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
-
-      - name: Check every page has an English and a Slovak version
-        run: python3 scripts/check-locales.py
-        working-directory: docs
 
       - name: Install dependencies
         run: npm ci
         working-directory: docs
 
-      - name: Build current documentation (master or pull request)
-        if: github.ref == 'refs/heads/master' || github.event_name == 'pull_request'
+      - name: Build current documentation (master)
         run: |
-          echo "Building current documentation..."
           npm run docs:build
           mkdir -p ../dist
           cp -r .vitepress/dist/* ../dist/
         working-directory: docs
 
       - name: Build archived documentation versions
-        if: github.ref == 'refs/heads/master'
+        # every docs-archive/<major>.x branch is built under /prepositioner/<major>.x/ (see docs/guide/versioning.md)
         run: |
-          echo "Checking for archived documentation versions..."
-          
-          # Get list of docs-archive/* branches from remote
-          ARCHIVE_BRANCHES=$(git branch -r | grep 'origin/docs-archive/' | sed 's|origin/||' || echo "")
-          
-          if [ -z "$ARCHIVE_BRANCHES" ]; then
-            echo "No archived versions found. Skipping archive builds."
-            exit 0
-          fi
-          
-          for branch in $ARCHIVE_BRANCHES; do
-            # Extract major version (e.g., docs-archive/3.x -> 3.x)
-            VERSION=$(echo "$branch" | sed 's|docs-archive/||')
-            echo "Building archived version: $VERSION"
-            
-            # Checkout the archive branch
-            git checkout "$branch"
-            
-            # Update base path in config for this version
-            cd docs
-            
-            # Ensure dependencies are installed
-            if [ ! -d "node_modules" ]; then
+          for branch in $(git branch -r --format='%(refname:short)' | grep '^origin/docs-archive/' || true); do
+            version="${branch#origin/docs-archive/}"
+            echo "Building archived version $version from $branch"
+            worktree="$RUNNER_TEMP/archive-$version"
+            git worktree add --detach "$worktree" "$branch"
+            (
+              cd "$worktree/docs"
               npm ci
-            fi
-            
-            # Temporarily update base path for this version
-            sed -i "s|base: '/prepositioner/'|base: '/prepositioner/$VERSION/'|" .vitepress/config.mts
-            
-            # Build the documentation
-            npm run docs:build
-            
-            # Copy to versioned directory in dist
-            mkdir -p ../../dist/$VERSION
-            cp -r .vitepress/dist/* ../../dist/$VERSION/
-            
-            # Return to master
-            cd ..
-            git checkout master
+              sed -i "s|base: '/prepositioner/'|base: '/prepositioner/$version/'|" .vitepress/config.mts
+              npm run docs:build
+            )
+            mkdir -p "dist/$version"
+            cp -r "$worktree/docs/.vitepress/dist/." "dist/$version/"
+            git worktree remove --force "$worktree"
           done
-        working-directory: .
 
       - name: Upload artifact
-        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: dist
 
   deploy:
     name: Deploy to GitHub Pages
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-    needs: build
     timeout-minutes: 10
-    permissions:
-      pages: write
-      id-token: write
-    if: github.ref == 'refs/heads/master' && github.event_name == 'push'
-    
+    needs: build
+    if: |
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master') || (
+        github.event_name == 'workflow_run' &&
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.head_branch == 'master')
+
     steps:
       - name: Deploy to GitHub Pages
         id: deployment

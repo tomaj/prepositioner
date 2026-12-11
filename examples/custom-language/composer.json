@@ -1,0 +1,10 @@
+{
+    "name": "acme/custom-language",
+    "description": "Uses tomaj/prepositioner with an own LanguageInterface implementation",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.4",
+        "tomaj/prepositioner": "dev-master"
+    }
+}

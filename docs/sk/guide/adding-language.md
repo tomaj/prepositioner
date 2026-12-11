@@ -43,11 +43,22 @@ final class EnglishLanguage implements LanguageInterface
 
 Jazyk, ktorý je súčasťou balíka, dostane aj prípad v enume `Tomaj\Prepositioner\Language` (`src/Prepositioner/Language.php`), aby fungovalo `Factory::build(Language::English)` aj `Factory::build('english')` bez ohľadu na veľkosť písmen:
 
-```php
-case English = 'english';
+<!-- snippet: skip -->
 
-// in definition():
-self::English => new EnglishLanguage(),
+```php
+enum Language: string
+{
+    // ...
+    case English = 'english';
+
+    public function definition(): LanguageInterface
+    {
+        return match ($this) {
+            // ...
+            self::English => new EnglishLanguage(),
+        };
+    }
+}
 ```
 
 Trieda, ktorú máte len vo vlastnom projekte, prípad v enume nepotrebuje: `Factory::build('english')` ju nájde ako triedu `Tomaj\Prepositioner\Language\EnglishLanguage` (názov sa potom musí zhodovať s názvom triedy aj vo veľkosti písmen okrem prvého), prípadne továreň vynechajte a použite `new Prepositioner((new EnglishLanguage())->prepositions())`.
@@ -142,6 +153,8 @@ Základná trieda `LanguageTestCase` automaticky overí, že:
 
 Pridajte testy, ktoré overia požiadavky špecifické pre daný jazyk:
 
+<!-- snippet: skip -->
+
 ```php
 <?php
 
@@ -176,6 +189,8 @@ public function testPrepositionsAreLowercase(): void
 
 Napíšte test, ktorý overí, že jazyk funguje cez `Factory`:
 
+<!-- snippet: skip -->
+
 ```php
 <?php
 
@@ -194,6 +209,8 @@ public function testFactoryIntegration(): void
 ### Testy so skutočnými vetami
 
 Pridajte testy so skutočnými vetami v danom jazyku:
+
+<!-- snippet: skip -->
 
 ```php
 <?php

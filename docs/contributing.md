@@ -158,7 +158,7 @@ By contributing, you agree that your contributions will be licensed under the MI
 
 ## Questions?
 
-- Open a [discussion](https://github.com/tomaj/prepositioner/discussions)
+- Open an [issue](https://github.com/tomaj/prepositioner/issues/new/choose)
 - Ask in your pull request
 - Check existing issues and PRs
 
