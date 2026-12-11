@@ -134,6 +134,12 @@ npm run docs:dev    # Start development server
 npm run docs:build  # Build for production
 ```
 
+### Examples and Snippets
+
+- Every PHP block in `README.md`, `UPGRADE-*.md` and `docs/` is run by `tests/DocsSnippetsTest.php` (part of `composer test`). Mark a block that cannot run on its own with `<!-- snippet: skip -->`, and put the printed output in a ```text block after `<!-- snippet: output -->`.
+- Complete examples live in `examples/<name>/` (`run.php`, `e2e.sh`, `expected-output.txt`) with a page in `docs/examples/` and `docs/sk/examples/`; run one with `examples/ci/recipe.sh <name>`. The Examples workflow runs all of them.
+- `npm run docs:links` (in `docs/`) builds the site and checks every link; `npm run docs:locales` checks that every page has an English and a Slovak version.
+
 ### Documentation Versioning
 
 For maintainers: When releasing a new major version, the documentation should be archived. See the [Versioning Docs](https://tomaj.github.io/prepositioner/guide/versioning.html) guide for detailed instructions on how to create archived documentation versions.

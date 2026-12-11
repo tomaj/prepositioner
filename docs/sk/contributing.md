@@ -158,7 +158,7 @@ Príspevkom súhlasíte s tým, že bude licencovaný pod licenciou MIT.
 
 ## Otázky?
 
-- Otvorte [diskusiu](https://github.com/tomaj/prepositioner/discussions)
+- Založte [issue](https://github.com/tomaj/prepositioner/issues/new/choose)
 - Opýtajte sa priamo v pull requeste
 - Pozrite si existujúce issues a PR
 

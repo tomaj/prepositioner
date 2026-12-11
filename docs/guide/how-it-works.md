@@ -30,6 +30,8 @@ $prepositioner = new Prepositioner(['a', 'v', 'o']);
 
 Internally, each preposition is properly escaped using `preg_quote()` to ensure special characters are treated literally:
 
+<!-- snippet: skip -->
+
 ```php
 $quotedPrepositions = array_map(fn($p) => preg_quote($p, '/'), $prepositionsArray);
 $prepositions = implode('|', $quotedPrepositions); // "a|v|o"
@@ -66,6 +68,8 @@ Let's break it down:
 
 The matched text is replaced with:
 
+<!-- snippet: skip -->
+
 ```php
 "$1$2&nbsp;"
 ```
@@ -79,6 +83,8 @@ Where:
 
 The pattern is applied **twice** to handle consecutive prepositions:
 
+<!-- snippet: skip -->
+
 ```php
 $text = $this->safePregReplace($pattern, $replacement, $text);
 $text = $this->safePregReplace($pattern, $replacement, $text); // Applied again
@@ -89,6 +95,8 @@ This ensures that patterns like "a o text" correctly become "a&nbsp;o&nbsp;text"
 ### Step 5: Escape Markers
 
 Finally, escape markers are removed:
+
+<!-- snippet: skip -->
 
 ```php
 $escapePattern = "/{$quotedEscapeString}({$prepositions}){$quotedEscapeString}/iu";
@@ -128,7 +136,12 @@ The content of `<script>`, `<style>`, `<pre>`, `<code>`, `<kbd>`, `<samp>` and `
 $prepositioner = Factory::build('slovak');
 
 echo $prepositioner->formatText('<p>Spustite v termináli:</p><pre><code>cd do adresára</code></pre>');
-// <p>Spustite v&nbsp;termináli:</p><pre><code>cd do adresára</code></pre>
+```
+
+<!-- snippet: output -->
+
+```text
+<p>Spustite v&nbsp;termináli:</p><pre><code>cd do adresára</code></pre>
 ```
 
 ::: info Since 5.0
@@ -169,6 +182,8 @@ Version 4.0 added proper Unicode support to fix these issues.
 ### Safe Regex Execution
 
 The `safePregReplace()` method wraps all `preg_replace()` calls and checks for errors:
+
+<!-- snippet: skip -->
 
 ```php
 private function safePregReplace(string $pattern, string $replacement, string $subject): string

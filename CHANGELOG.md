@@ -5,6 +5,7 @@ Updates should follow the [Keep a CHANGELOG](http://keepachangelog.com/) princip
 ## [Unreleased][unreleased]
 
 ### Added
+- Documentation site at the shared baseline: runnable examples in `examples/` (basic usage, Latte and Twig filters, custom language, error handling) run by a new Examples workflow and shown on the site, FAQ, upgrade and security pages in English and Slovak, a sitemap; every PHP snippet in the README, `UPGRADE-*.md` and the docs is run (and its documented output compared) by `tests/DocsSnippetsTest.php`; the docs workflow checks links and `npm audit` on every pull request and deploys only after CI succeeds on `master` ([#24](https://github.com/tomaj/prepositioner/issues/24))
 - `Tomaj\Prepositioner\Language` enum of the built-in languages; `Factory::build()` accepts a `Language` case as well as a name, and built-in names are matched case-insensitively on every file system (`build('SLOVAK')` used to work only where the file system ignores case) ([#22](https://github.com/tomaj/prepositioner/issues/22))
 - `PrepositionerExceptionInterface`, implemented by every exception of the package, to catch them all with one type ([#22](https://github.com/tomaj/prepositioner/issues/22))
 - Documentation site at https://tomaj.github.io/prepositioner/ (VitePress, deployed to GitHub Pages) ([#11](https://github.com/tomaj/prepositioner/pull/11))

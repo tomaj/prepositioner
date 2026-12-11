@@ -68,6 +68,10 @@ export default defineConfig({
 
   lastUpdated: true,
 
+  sitemap: {
+    hostname: siteUrl,
+  },
+
   // English is the default locale at the site root; Slovak mirrors it under /sk/ (scripts/check-locales.py keeps them in sync).
   locales: {
     root: {
@@ -85,6 +89,7 @@ export default defineConfig({
         nav: [
           { text: 'Úvod', link: '/sk/' },
           { text: 'Príručka', link: '/sk/guide/getting-started' },
+          { text: 'Príklady', link: '/sk/examples/' },
           { text: 'API', link: '/sk/api/reference' },
           {
             text: currentVersion,
@@ -98,7 +103,18 @@ export default defineConfig({
             text: 'Úvod',
             items: [
               { text: 'Začíname', link: '/sk/guide/getting-started' },
-              { text: 'Príklady', link: '/sk/guide/examples' }
+              { text: 'Ukážky použitia', link: '/sk/guide/examples' }
+            ]
+          },
+          {
+            text: 'Príklady',
+            items: [
+              { text: 'Prehľad', link: '/sk/examples/' },
+              { text: 'Základné použitie', link: '/sk/examples/basic' },
+              { text: 'Filtre pre Latte', link: '/sk/examples/latte' },
+              { text: 'Filtre pre Twig', link: '/sk/examples/twig' },
+              { text: 'Vlastný jazyk', link: '/sk/examples/custom-language' },
+              { text: 'Spracovanie chýb', link: '/sk/examples/error-handling' }
             ]
           },
           {
@@ -113,7 +129,10 @@ export default defineConfig({
             text: 'Referencia',
             items: [
               { text: 'Referencia API', link: '/sk/api/reference' },
-              { text: 'Zoznam zmien', link: '/sk/changelog' }
+              { text: 'Časté otázky', link: '/sk/faq' },
+              { text: 'Prechod na novú verziu', link: '/sk/upgrade' },
+              { text: 'Zoznam zmien', link: '/sk/changelog' },
+              { text: 'Bezpečnosť', link: '/sk/security' }
             ]
           },
           {
@@ -168,6 +187,7 @@ export default defineConfig({
     nav: [
       { text: 'Home', link: '/' },
       { text: 'Guide', link: '/guide/getting-started' },
+      { text: 'Examples', link: '/examples/' },
       { text: 'API', link: '/api/reference' },
       {
         text: currentVersion,
@@ -181,7 +201,18 @@ export default defineConfig({
         text: 'Introduction',
         items: [
           { text: 'Getting Started', link: '/guide/getting-started' },
-          { text: 'Examples', link: '/guide/examples' }
+          { text: 'Usage Snippets', link: '/guide/examples' }
+        ]
+      },
+      {
+        text: 'Examples',
+        items: [
+          { text: 'Overview', link: '/examples/' },
+          { text: 'Basic usage', link: '/examples/basic' },
+          { text: 'Latte filters', link: '/examples/latte' },
+          { text: 'Twig filters', link: '/examples/twig' },
+          { text: 'Custom language', link: '/examples/custom-language' },
+          { text: 'Error handling', link: '/examples/error-handling' }
         ]
       },
       {
@@ -196,7 +227,10 @@ export default defineConfig({
         text: 'Reference',
         items: [
           { text: 'API Reference', link: '/api/reference' },
-          { text: 'Changelog', link: '/changelog' }
+          { text: 'FAQ', link: '/faq' },
+          { text: 'Upgrading', link: '/upgrade' },
+          { text: 'Changelog', link: '/changelog' },
+          { text: 'Security', link: '/security' }
         ]
       },
       {

@@ -12,6 +12,8 @@ Hlavná trieda na spracovanie textu. Je `final readonly`: nastavíte ju cez kon�
 
 ### Konštruktor
 
+<!-- snippet: skip -->
+
 ```php
 public function __construct(array $prepositionsArray, string $escapeString = '#####')
 ```
@@ -32,6 +34,8 @@ $prepositioner = new Prepositioner(['a', 'v', 'o'], '***'); // Custom escape str
 ```
 
 ### formatText()
+
+<!-- snippet: skip -->
 
 ```php
 public function formatText(string $text): string
@@ -83,6 +87,8 @@ Továreň na vytváranie inštancií Prepositionera so vstavanou podporou jazyko
 
 ### build()
 
+<!-- snippet: skip -->
+
 ```php
 public static function build(Language|string $language, string $escapeString = '#####'): Prepositioner
 ```
@@ -128,6 +134,8 @@ try {
 
 ## Enum Language
 
+<!-- snippet: skip -->
+
 ```php
 enum Language: string
 {
@@ -154,6 +162,7 @@ use Tomaj\Prepositioner\Language;
 
 $prepositioner = Factory::build(Language::Czech);
 
+$userLocale = 'sk';
 $language = Language::fromName($userLocale) ?? Language::Empty;
 $prepositioner = Factory::build($language);
 ```
@@ -179,6 +188,8 @@ interface LanguageInterface
 
 **Príklad implementácie:**
 
+<!-- snippet: skip -->
+
 ```php
 <?php
 
@@ -199,6 +210,8 @@ final class SlovakLanguage implements LanguageInterface
 ## Vstavané triedy jazykov
 
 ### SlovakLanguage
+
+<!-- snippet: skip -->
 
 ```php
 final class SlovakLanguage implements LanguageInterface
@@ -229,6 +242,8 @@ $prepositioner = Factory::build('slovak');
 
 ### CzechLanguage
 
+<!-- snippet: skip -->
+
 ```php
 final class CzechLanguage implements LanguageInterface
 ```
@@ -251,6 +266,8 @@ $prepositioner = Factory::build('czech');
 - 3 a viac písmen: nad, pod, př, před, při
 
 ### RomanianLanguage
+
+<!-- snippet: skip -->
 
 ```php
 final class RomanianLanguage implements LanguageInterface
@@ -276,6 +293,8 @@ $prepositioner = Factory::build('romanian');
 - 6 písmen: dintre, pentru
 
 ### EmptyLanguage
+
+<!-- snippet: skip -->
 
 ```php
 final class EmptyLanguage implements LanguageInterface
@@ -303,6 +322,7 @@ Každá výnimka, ktorú balík vyhodí, implementuje `PrepositionerExceptionInt
 
 use Tomaj\Prepositioner\PrepositionerExceptionInterface;
 
+$language = 'slovak';
 try {
     $result = Factory::build($language)->formatText($text);
 } catch (PrepositionerExceptionInterface $e) {
@@ -311,6 +331,8 @@ try {
 ```
 
 ### PrepositionerException
+
+<!-- snippet: skip -->
 
 ```php
 final class PrepositionerException extends \RuntimeException implements PrepositionerExceptionInterface
@@ -341,6 +363,8 @@ try {
 
 ### LanguageNotExistsException
 
+<!-- snippet: skip -->
+
 ```php
 final class LanguageNotExistsException extends \InvalidArgumentException implements PrepositionerExceptionInterface
 ```
@@ -367,7 +391,7 @@ try {
 
 ### Pole predložiek
 
-```php
+```text
 array<int, string>
 ```
 
@@ -376,6 +400,8 @@ Indexované pole reťazcov s predložkami. Používa sa v:
 - `LanguageInterface::prepositions()`
 
 **Príklad:**
+
+<!-- snippet: skip -->
 
 ```php
 ['a', 'v', 'o', 'z', 's']
@@ -451,6 +477,7 @@ Vytvorte jednu inštanciu a použite ju pre viac textov:
 
 ```php
 $prepositioner = Factory::build('slovak');
+$articles = [(object) ['content' => 'Text v článku'], (object) ['content' => 'a ďalší']];
 
 foreach ($articles as $article) {
     $article->content = $prepositioner->formatText($article->content);

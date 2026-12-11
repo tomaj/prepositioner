@@ -38,7 +38,12 @@ $text = "V Bratislave a v Prahe.";
 $result = $prepositioner->formatText($text);
 
 echo $result;
-// Output: "V&nbsp;Bratislave a&nbsp;v&nbsp;Prahe."
+```
+
+<!-- snippet: output -->
+
+```text
+V&nbsp;Bratislave a&nbsp;v&nbsp;Prahe.
 ```
 
 ### Továreň so vstavanými jazykmi
@@ -80,7 +85,12 @@ $html = '<p>V Bratislave a v Prahe.</p>';
 $result = $prepositioner->formatText($html);
 
 echo $result;
-// Output: "<p>V&nbsp;Bratislave a&nbsp;v&nbsp;Prahe.</p>"
+```
+
+<!-- snippet: output -->
+
+```text
+<p>V&nbsp;Bratislave a&nbsp;v&nbsp;Prahe.</p>
 ```
 
 ::: warning Dôležité
@@ -101,7 +111,12 @@ $text = "Word a text but not #####a##### this one.";
 $result = $prepositioner->formatText($text);
 
 echo $result;
-// Output: "Word a&nbsp;text but not a this one."
+```
+
+<!-- snippet: output -->
+
+```text
+Word a&nbsp;text but not a this one.
 ```
 
 ## Kam ďalej?

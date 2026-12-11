@@ -1,0 +1,11 @@
+{
+    "name": "acme/latte",
+    "description": "A Latte filter that binds prepositions in templates with tomaj/prepositioner",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.4",
+        "tomaj/prepositioner": "dev-master",
+        "latte/latte": "^3.0"
+    }
+}

@@ -30,6 +30,8 @@ $prepositioner = new Prepositioner(['a', 'v', 'o']);
 
 Každá predložka sa najprv escapuje funkciou `preg_quote()`, aby sa špeciálne znaky brali doslovne:
 
+<!-- snippet: skip -->
+
 ```php
 $quotedPrepositions = array_map(fn($p) => preg_quote($p, '/'), $prepositionsArray);
 $prepositions = implode('|', $quotedPrepositions); // "a|v|o"
@@ -66,6 +68,8 @@ Po častiach:
 
 Nájdený text sa nahradí reťazcom:
 
+<!-- snippet: skip -->
+
 ```php
 "$1$2&nbsp;"
 ```
@@ -79,6 +83,8 @@ Kde:
 
 Vzor sa použije **dvakrát**, aby sa ošetrili predložky idúce za sebou:
 
+<!-- snippet: skip -->
+
 ```php
 $text = $this->safePregReplace($pattern, $replacement, $text);
 $text = $this->safePregReplace($pattern, $replacement, $text); // Applied again
@@ -89,6 +95,8 @@ Vďaka tomu sa napríklad „a o text“ správne zmení na „a&nbsp;o&nbsp;tex
 ### Krok 5: Escapovacie značky
 
 Nakoniec sa odstránia escapovacie značky:
+
+<!-- snippet: skip -->
 
 ```php
 $escapePattern = "/{$quotedEscapeString}({$prepositions}){$quotedEscapeString}/iu";
@@ -128,7 +136,12 @@ Obsah elementov `<script>`, `<style>`, `<pre>`, `<code>`, `<kbd>`, `<samp>` a `<
 $prepositioner = Factory::build('slovak');
 
 echo $prepositioner->formatText('<p>Spustite v termináli:</p><pre><code>cd do adresára</code></pre>');
-// <p>Spustite v&nbsp;termináli:</p><pre><code>cd do adresára</code></pre>
+```
+
+<!-- snippet: output -->
+
+```text
+<p>Spustite v&nbsp;termináli:</p><pre><code>cd do adresára</code></pre>
 ```
 
 ::: info Od verzie 5.0
@@ -169,6 +182,8 @@ Verzia 4.0 tieto problémy odstránila plnou podporou Unicode.
 ### Bezpečné volanie regulárnych výrazov
 
 Metóda `safePregReplace()` obaľuje každé volanie `preg_replace()` a kontroluje chyby:
+
+<!-- snippet: skip -->
 
 ```php
 private function safePregReplace(string $pattern, string $replacement, string $subject): string

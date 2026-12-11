@@ -1,0 +1,10 @@
+{
+    "name": "acme/basic",
+    "description": "Formats Slovak, Czech and Romanian text and HTML with tomaj/prepositioner",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.4",
+        "tomaj/prepositioner": "dev-master"
+    }
+}
