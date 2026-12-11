@@ -5,11 +5,15 @@ Updates should follow the [Keep a CHANGELOG](http://keepachangelog.com/) princip
 ## [Unreleased][unreleased]
 
 ### Added
+- `Tomaj\Prepositioner\Language` enum of the built-in languages; `Factory::build()` accepts a `Language` case as well as a name, and built-in names are matched case-insensitively on every file system (`build('SLOVAK')` used to work only where the file system ignores case) ([#22](https://github.com/tomaj/prepositioner/issues/22))
+- `PrepositionerExceptionInterface`, implemented by every exception of the package, to catch them all with one type ([#22](https://github.com/tomaj/prepositioner/issues/22))
 - Documentation site at https://tomaj.github.io/prepositioner/ (VitePress, deployed to GitHub Pages) ([#11](https://github.com/tomaj/prepositioner/pull/11))
 - Versioned documentation: a version menu and `docs-archive/<major>.x` branches for older majors ([#12](https://github.com/tomaj/prepositioner/pull/12))
 - Slovak translation of the documentation site ([#28](https://github.com/tomaj/prepositioner/issues/28))
 
 ### Changed
+- **BREAKING CHANGE**: All classes are `final` (`Factory`, `Prepositioner`, the language classes and both exceptions) and `Prepositioner` is `readonly`. Implement `LanguageInterface` instead of extending a language class, wrap `Prepositioner` instead of extending it; see `UPGRADE-5.0.md` ([#22](https://github.com/tomaj/prepositioner/issues/22))
+- **BREAKING CHANGE**: `LanguageNotExistsException` extends `InvalidArgumentException` instead of `Exception` (still an `Exception`, so existing `catch` blocks keep working) ([#22](https://github.com/tomaj/prepositioner/issues/22))
 - **BREAKING CHANGE**: Minimum PHP version is now 8.4 ([#21](https://github.com/tomaj/prepositioner/issues/21))
 - Code style is checked with PHP-CS-Fixer (PER-CS + PHP 8.4 migration) instead of PHP_CodeSniffer; PHPStan also analyses the tests with bleeding edge, deprecation and PHPUnit rules; Rector added; Composer scripts renamed to the shared set (`cs` → `phpcs`, new `rector`, `rector-fix`, `phpunit`, `coverage`; `check-all` removed) ([#20](https://github.com/tomaj/prepositioner/issues/20))
 - CI at the shared baseline: separate jobs for the PHP matrix (8.4, 8.4 `--prefer-lowest`, 8.5, 8.6, nightly 8.7), code style, PHPStan, Rector, `composer audit` and Infection; statement coverage ≥ 90 % on PHP 8.6 uploaded to Coveralls (CodeClimate removed); every action pinned to a commit SHA; new `release.yml` (GitHub release with notes from this file, source archives and build provenance), CodeQL and OpenSSF Scorecard workflows; Dependabot weekly with grouped updates, including the docs toolchain ([#19](https://github.com/tomaj/prepositioner/issues/19))

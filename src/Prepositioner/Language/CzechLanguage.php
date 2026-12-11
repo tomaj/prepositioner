@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tomaj\Prepositioner\Language;
 
-class CzechLanguage implements LanguageInterface
+final class CzechLanguage implements LanguageInterface
 {
     /**
      * @return array<int, string>

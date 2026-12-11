@@ -4,18 +4,23 @@ declare(strict_types=1);
 
 namespace Tomaj\Prepositioner;
 
-class Prepositioner
+final readonly class Prepositioner
 {
-    /** @var array<int, string> */
-    private array $quotationMarkArray = ['"', "'", "\u{201E}", "\u{201A}", "\u{201C}", "\u{2018}", '«', '‹'];
+    private const array QUOTATION_MARKS = ['"', "'", "\u{201E}", "\u{201A}", "\u{201C}", "\u{2018}", '«', '‹'];
 
-    private string $spaceCharacter = '&nbsp;';
+    private const string SPACE_CHARACTER = '&nbsp;';
 
     /**
      * @param array<int, string> $prepositionsArray
      */
-    public function __construct(private readonly array $prepositionsArray, private readonly string $escapeString = '#####') {}
+    public function __construct(
+        private array $prepositionsArray,
+        private string $escapeString = '#####',
+    ) {}
 
+    /**
+     * @throws PrepositionerException when a regular expression fails (malformed UTF-8, PCRE limits)
+     */
     public function formatText(string $text): string
     {
         if ($this->prepositionsArray === []) {
@@ -24,17 +29,15 @@ class Prepositioner
 
         // Quote prepositions for safe regex usage
         $quotedPrepositions = array_map(
-            /** @param string $p */
-            fn($p): string => preg_quote($p, '/'),
+            static fn(string $preposition): string => preg_quote($preposition, '/'),
             $this->prepositionsArray,
         );
         $prepositions = implode('|', $quotedPrepositions);
 
         // Quote quotation marks for safe regex usage
         $quotedQuotationMarks = array_map(
-            /** @param string $q */
-            fn(string $q): string => preg_quote($q, '/'),
-            $this->quotationMarkArray,
+            static fn(string $quotationMark): string => preg_quote($quotationMark, '/'),
+            self::QUOTATION_MARKS,
         );
         $quotationMarks = implode('|', $quotedQuotationMarks);
 
@@ -43,7 +46,7 @@ class Prepositioner
 
         // Main pattern with Unicode support (/u modifier)
         $pattern = "/(\s|^|>|;|{$quotationMarks})({$prepositions})\s+(?=[^>]*(<|$))/iu";
-        $replacement = "$1$2{$this->spaceCharacter}";
+        $replacement = '$1$2' . self::SPACE_CHARACTER;
 
         // Apply replacement twice to handle consecutive prepositions
         $text = $this->safePregReplace($pattern, $replacement, $text);

@@ -6,4 +6,7 @@ namespace Tomaj\Prepositioner;
 
 use RuntimeException;
 
-class PrepositionerException extends RuntimeException {}
+/**
+ * Thrown by Prepositioner::formatText() when a regular expression fails (malformed UTF-8, PCRE limits).
+ */
+final class PrepositionerException extends RuntimeException implements PrepositionerExceptionInterface {}

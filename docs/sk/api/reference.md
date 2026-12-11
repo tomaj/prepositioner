@@ -8,7 +8,7 @@ Všetky triedy sú v mennom priestore `Tomaj\Prepositioner`.
 
 ## Trieda Prepositioner
 
-Hlavná trieda na spracovanie textu.
+Hlavná trieda na spracovanie textu. Je `final readonly`: nastavíte ju cez konštruktor, ak potrebujete iné správanie, obaľte ju vlastnou triedou.
 
 ### Konštruktor
 
@@ -84,13 +84,13 @@ Továreň na vytváranie inštancií Prepositionera so vstavanou podporou jazyko
 ### build()
 
 ```php
-public static function build(string $language, string $escapeString = '#####'): Prepositioner
+public static function build(Language|string $language, string $escapeString = '#####'): Prepositioner
 ```
 
 Vytvorí inštanciu Prepositionera pre zadaný jazyk.
 
 **Parametre:**
-- `$language` (string) – identifikátor jazyka: `'slovak'`, `'czech'`, `'romanian'` alebo `'empty'`
+- `$language` (`Language|string`) – prípad enumu `Language` alebo názov jazyka: `'slovak'`, `'czech'`, `'romanian'`, `'empty'` (na veľkosti písmen nezáleží). Iný názov sa hľadá ako vlastná trieda `Tomaj\Prepositioner\Language\<Názov>Language`
 - `$escapeString` (string, nepovinný) – reťazec na označenie predložiek, ktoré sa nahradiť nemajú. Predvolená hodnota: `'#####'`
 
 **Vracia:**
@@ -106,7 +106,8 @@ Vytvorí inštanciu Prepositionera pre zadaný jazyk.
 
 use Tomaj\Prepositioner\Factory;
 
-$prepositioner = Factory::build('slovak');
+$prepositioner = Factory::build(Language::Slovak);
+$prepositioner = Factory::build('slovak');            // same, by name
 $prepositioner = Factory::build('czech', '***'); // With custom escape string
 ```
 
@@ -123,6 +124,38 @@ try {
     // Language not found
     echo "Error: " . $e->getMessage();
 }
+```
+
+## Enum Language
+
+```php
+enum Language: string
+{
+    case Slovak = 'slovak';
+    case Czech = 'czech';
+    case Romanian = 'romanian';
+    case Empty = 'empty';
+
+    public static function fromName(string $name): ?self;
+    public function definition(): LanguageInterface;
+}
+```
+
+Jazyky, ktoré sú súčasťou balíka (`Tomaj\Prepositioner\Language`, od verzie 5.0).
+
+- `fromName()` – vyhľadá jazyk podľa názvu bez ohľadu na veľkosť písmen (`'Slovak'`, `'SLOVAK'`); pre neznámy názov vráti `null`
+- `definition()` – nová inštancia triedy jazyka (`SlovakLanguage` …)
+
+```php
+<?php
+
+use Tomaj\Prepositioner\Factory;
+use Tomaj\Prepositioner\Language;
+
+$prepositioner = Factory::build(Language::Czech);
+
+$language = Language::fromName($userLocale) ?? Language::Empty;
+$prepositioner = Factory::build($language);
 ```
 
 ## Rozhranie jazyka
@@ -153,8 +186,9 @@ declare(strict_types=1);
 
 namespace Tomaj\Prepositioner\Language;
 
-class SlovakLanguage implements LanguageInterface
+final class SlovakLanguage implements LanguageInterface
 {
+    #[\Override]
     public function prepositions(): array
     {
         return ['a', 'i', 'k', 'o', 'v', 'u', 'z', 's', /* ... */];
@@ -167,7 +201,7 @@ class SlovakLanguage implements LanguageInterface
 ### SlovakLanguage
 
 ```php
-class SlovakLanguage implements LanguageInterface
+final class SlovakLanguage implements LanguageInterface
 ```
 
 Implementácia slovenčiny s 27 predložkami a spojkami.
@@ -196,7 +230,7 @@ $prepositioner = Factory::build('slovak');
 ### CzechLanguage
 
 ```php
-class CzechLanguage implements LanguageInterface
+final class CzechLanguage implements LanguageInterface
 ```
 
 Implementácia češtiny s 19 predložkami a spojkami.
@@ -219,7 +253,7 @@ $prepositioner = Factory::build('czech');
 ### RomanianLanguage
 
 ```php
-class RomanianLanguage implements LanguageInterface
+final class RomanianLanguage implements LanguageInterface
 ```
 
 Implementácia rumunčiny so 16 predložkami.
@@ -244,7 +278,7 @@ $prepositioner = Factory::build('romanian');
 ### EmptyLanguage
 
 ```php
-class EmptyLanguage implements LanguageInterface
+final class EmptyLanguage implements LanguageInterface
 ```
 
 Implementácia jazyka bez predložiek. Hodí sa do testov alebo vtedy, keď potrebujete inštanciu Prepositionera, ktorá text nemení.
@@ -262,10 +296,24 @@ $result = $prepositioner->formatText('Any text'); // Returns unchanged
 
 ## Výnimky
 
+Každá výnimka, ktorú balík vyhodí, implementuje `PrepositionerExceptionInterface` (rozširuje `\Throwable`), takže všetky zachytíte jedným `catch`:
+
+```php
+<?php
+
+use Tomaj\Prepositioner\PrepositionerExceptionInterface;
+
+try {
+    $result = Factory::build($language)->formatText($text);
+} catch (PrepositionerExceptionInterface $e) {
+    // unknown language or a regex failure
+}
+```
+
 ### PrepositionerException
 
 ```php
-class PrepositionerException extends \Exception
+final class PrepositionerException extends \RuntimeException implements PrepositionerExceptionInterface
 ```
 
 Vyhodí ju metóda `formatText()`, keď zlyhá spracovanie regulárnym výrazom.
@@ -294,7 +342,7 @@ try {
 ### LanguageNotExistsException
 
 ```php
-class LanguageNotExistsException extends \Exception
+final class LanguageNotExistsException extends \InvalidArgumentException implements PrepositionerExceptionInterface
 ```
 
 Vyhodí ju `Factory::build()`, keď:
@@ -341,14 +389,16 @@ Knižnica nedefinuje žiadne verejné konštanty. Predvolený escapovací reťaz
 
 ### Factory::build()
 
-Jediná verejná statická metóda v knižnici. Pozrite si [triedu Factory](#trieda-factory) vyššie.
+Hlavná verejná statická metóda v knižnici (druhá je `Language::fromName()`). Pozrite si [triedu Factory](#trieda-factory) vyššie.
 
 ## Štruktúra menných priestorov
 
 ```
 Tomaj\Prepositioner\
-├── Prepositioner                    (main class)
+├── Prepositioner                    (main class, final readonly)
 ├── Factory                          (factory class)
+├── Language                         (enum of the built-in languages)
+├── PrepositionerExceptionInterface  (implemented by every exception)
 ├── PrepositionerException           (exception)
 ├── LanguageNotExistsException       (exception)
 └── Language\
