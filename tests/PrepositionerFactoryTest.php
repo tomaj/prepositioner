@@ -26,7 +26,7 @@ class PrepositionerFactoryTest extends TestCase
     public function testCreatePrepositioner(): void
     {
         $prepositioner = Factory::build('empty');
-        self::assertEquals(Prepositioner::class, $prepositioner::class);
+        self::assertSame('v dome', $prepositioner->formatText('v dome'));
     }
 
     public function testFactoryThrowExceptionOnUnknownLanguage(): void
@@ -84,24 +84,20 @@ class PrepositionerFactoryTest extends TestCase
 
     public function testFactoryThrowsExceptionForClassNotImplementingInterface(): void
     {
-        // Create a temporary class file that doesn't implement LanguageInterface
-        $testFile = __DIR__ . '/../src/Prepositioner/Language/InvalidLanguage.php';
-        $content = '<?php
-namespace Tomaj\Prepositioner\Language;
-class InvalidLanguage {
-    public function prepositions(): array { return []; }
-}';
-        file_put_contents($testFile, $content);
+        require_once __DIR__ . '/Fixtures/InvalidLanguage.php';
 
-        try {
-            self::expectException(LanguageNotExistsException::class);
-            self::expectExceptionMessage('must implement LanguageInterface');
-            Factory::build('invalid');
-        } finally {
-            // Clean up
-            if (file_exists($testFile)) {
-                unlink($testFile);
-            }
-        }
+        self::expectException(LanguageNotExistsException::class);
+        self::expectExceptionMessage(
+            "Language class '\\Tomaj\\Prepositioner\\Language\\InvalidLanguage' must implement LanguageInterface",
+        );
+        Factory::build('invalid');
+    }
+
+    public function testFactoryBuildsCustomLanguageClassByName(): void
+    {
+        require_once __DIR__ . '/Fixtures/CustomLanguage.php';
+
+        self::assertSame('zum&nbsp;Haus', Factory::build('custom')->formatText('zum Haus'));
+        self::assertSame('zum&nbsp;Haus', Factory::build('Custom')->formatText('zum Haus'));
     }
 }

@@ -30,6 +30,6 @@ class LanguageNotExistsExceptionTest extends TestCase
 
     public function testExceptionIsException(): void
     {
-        self::assertTrue(new \ReflectionClass(LanguageNotExistsException::class)->isSubclassOf(\Exception::class));
+        self::assertTrue(new \ReflectionClass(LanguageNotExistsException::class)->isSubclassOf(\InvalidArgumentException::class));
     }
 }

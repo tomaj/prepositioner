@@ -23,8 +23,9 @@ declare(strict_types=1);
 
 namespace Tomaj\Prepositioner\Language;
 
-class EnglishLanguage implements LanguageInterface
+final class EnglishLanguage implements LanguageInterface
 {
+    #[\Override]
     public function prepositions(): array
     {
         return [
@@ -37,6 +38,19 @@ class EnglishLanguage implements LanguageInterface
     }
 }
 ```
+
+### Registrácia v enume `Language`
+
+Jazyk, ktorý je súčasťou balíka, dostane aj prípad v enume `Tomaj\Prepositioner\Language` (`src/Prepositioner/Language.php`), aby fungovalo `Factory::build(Language::English)` aj `Factory::build('english')` bez ohľadu na veľkosť písmen:
+
+```php
+case English = 'english';
+
+// in definition():
+self::English => new EnglishLanguage(),
+```
+
+Trieda, ktorú máte len vo vlastnom projekte, prípad v enume nepotrebuje: `Factory::build('english')` ju nájde ako triedu `Tomaj\Prepositioner\Language\EnglishLanguage` (názov sa potom musí zhodovať s názvom triedy aj vo veľkosti písmen okrem prvého), prípadne továreň vynechajte a použite `new Prepositioner((new EnglishLanguage())->prepositions())`.
 
 ### Zásady
 
@@ -65,8 +79,9 @@ declare(strict_types=1);
 
 namespace Tomaj\Prepositioner\Language;
 
-class GermanLanguage implements LanguageInterface
+final class GermanLanguage implements LanguageInterface
 {
+    #[\Override]
     public function prepositions(): array
     {
         return [
@@ -254,7 +269,8 @@ Ak to nechcete implementovať sami, môžete [založiť issue so žiadosťou o p
 ## Kontrolný zoznam pre nový jazyk
 
 - [ ] Vytvorený `{Language}Language.php` v `src/Prepositioner/Language/`
-- [ ] Implementuje `LanguageInterface`
+- [ ] Je `final`, implementuje `LanguageInterface`, `prepositions()` má `#[\Override]`
+- [ ] Pridaný prípad do enumu `Language` a do jeho `definition()`
 - [ ] Používa `declare(strict_types=1);`
 - [ ] Obsahuje riadny PHPDoc
 - [ ] Má úplný zoznam predložiek

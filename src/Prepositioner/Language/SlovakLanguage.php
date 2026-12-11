@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tomaj\Prepositioner\Language;
 
-class SlovakLanguage implements LanguageInterface
+final class SlovakLanguage implements LanguageInterface
 {
     #[\Override]
     public function prepositions(): array

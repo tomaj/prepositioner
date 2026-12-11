@@ -23,8 +23,9 @@ declare(strict_types=1);
 
 namespace Tomaj\Prepositioner\Language;
 
-class EnglishLanguage implements LanguageInterface
+final class EnglishLanguage implements LanguageInterface
 {
+    #[\Override]
     public function prepositions(): array
     {
         return [
@@ -37,6 +38,19 @@ class EnglishLanguage implements LanguageInterface
     }
 }
 ```
+
+### Register it in the `Language` enum
+
+A language that ships with the package also gets a case in the `Tomaj\Prepositioner\Language` enum (`src/Prepositioner/Language.php`), so `Factory::build(Language::English)` and the case-insensitive `Factory::build('english')` work:
+
+```php
+case English = 'english';
+
+// in definition():
+self::English => new EnglishLanguage(),
+```
+
+A class you keep in your own project needs no enum case: `Factory::build('english')` falls back to the class `Tomaj\Prepositioner\Language\EnglishLanguage` (the name must then match the class name's case after the first letter), or skip the factory and use `new Prepositioner((new EnglishLanguage())->prepositions())`.
 
 ### Guidelines
 
@@ -65,8 +79,9 @@ declare(strict_types=1);
 
 namespace Tomaj\Prepositioner\Language;
 
-class GermanLanguage implements LanguageInterface
+final class GermanLanguage implements LanguageInterface
 {
+    #[\Override]
     public function prepositions(): array
     {
         return [
@@ -254,7 +269,8 @@ If you don't want to implement it yourself, you can [create a language support r
 ## Language Implementation Checklist
 
 - [ ] Created `{Language}Language.php` in `src/Prepositioner/Language/`
-- [ ] Implements `LanguageInterface`
+- [ ] `final`, implements `LanguageInterface`, `#[\Override]` on `prepositions()`
+- [ ] Case added to the `Language` enum and its `definition()`
 - [ ] Uses `declare(strict_types=1);`
 - [ ] Includes proper PHPDoc
 - [ ] Has comprehensive list of prepositions

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tomaj\Prepositioner\Language;
 
-class RomanianLanguage implements LanguageInterface
+final class RomanianLanguage implements LanguageInterface
 {
     #[\Override]
     public function prepositions(): array

@@ -8,7 +8,7 @@ All classes are under the `Tomaj\Prepositioner` namespace.
 
 ## Prepositioner Class
 
-The main class for text processing.
+The main class for text processing. It is `final readonly`: configure it through the constructor, wrap it if you need more behaviour.
 
 ### Constructor
 
@@ -84,13 +84,13 @@ Factory for creating Prepositioner instances with built-in language support.
 ### build()
 
 ```php
-public static function build(string $language, string $escapeString = '#####'): Prepositioner
+public static function build(Language|string $language, string $escapeString = '#####'): Prepositioner
 ```
 
 Creates a Prepositioner instance for the specified language.
 
 **Parameters:**
-- `$language` (string) - Language identifier: `'slovak'`, `'czech'`, `'romanian'`, or `'empty'`
+- `$language` (`Language|string`) - A `Language` enum case, or a language name: `'slovak'`, `'czech'`, `'romanian'`, `'empty'` (any letter case). Any other name is looked up as a custom class `Tomaj\Prepositioner\Language\<Name>Language`
 - `$escapeString` (string, optional) - String used to escape prepositions. Default: `'#####'`
 
 **Returns:**
@@ -106,7 +106,8 @@ Creates a Prepositioner instance for the specified language.
 
 use Tomaj\Prepositioner\Factory;
 
-$prepositioner = Factory::build('slovak');
+$prepositioner = Factory::build(Language::Slovak);
+$prepositioner = Factory::build('slovak');            // same, by name
 $prepositioner = Factory::build('czech', '***'); // With custom escape string
 ```
 
@@ -123,6 +124,38 @@ try {
     // Language not found
     echo "Error: " . $e->getMessage();
 }
+```
+
+## Language Enum
+
+```php
+enum Language: string
+{
+    case Slovak = 'slovak';
+    case Czech = 'czech';
+    case Romanian = 'romanian';
+    case Empty = 'empty';
+
+    public static function fromName(string $name): ?self;
+    public function definition(): LanguageInterface;
+}
+```
+
+The languages that ship with the package (`Tomaj\Prepositioner\Language`, since 5.0).
+
+- `fromName()` - case-insensitive lookup (`'Slovak'`, `'SLOVAK'`); `null` for an unknown name
+- `definition()` - a new instance of the language class (`SlovakLanguage` …)
+
+```php
+<?php
+
+use Tomaj\Prepositioner\Factory;
+use Tomaj\Prepositioner\Language;
+
+$prepositioner = Factory::build(Language::Czech);
+
+$language = Language::fromName($userLocale) ?? Language::Empty;
+$prepositioner = Factory::build($language);
 ```
 
 ## Language Interface
@@ -153,8 +186,9 @@ declare(strict_types=1);
 
 namespace Tomaj\Prepositioner\Language;
 
-class SlovakLanguage implements LanguageInterface
+final class SlovakLanguage implements LanguageInterface
 {
+    #[\Override]
     public function prepositions(): array
     {
         return ['a', 'i', 'k', 'o', 'v', 'u', 'z', 's', /* ... */];
@@ -167,7 +201,7 @@ class SlovakLanguage implements LanguageInterface
 ### SlovakLanguage
 
 ```php
-class SlovakLanguage implements LanguageInterface
+final class SlovakLanguage implements LanguageInterface
 ```
 
 Slovak language implementation with 27 prepositions.
@@ -196,7 +230,7 @@ $prepositioner = Factory::build('slovak');
 ### CzechLanguage
 
 ```php
-class CzechLanguage implements LanguageInterface
+final class CzechLanguage implements LanguageInterface
 ```
 
 Czech language implementation with 19 prepositions.
@@ -219,7 +253,7 @@ $prepositioner = Factory::build('czech');
 ### RomanianLanguage
 
 ```php
-class RomanianLanguage implements LanguageInterface
+final class RomanianLanguage implements LanguageInterface
 ```
 
 Romanian language implementation with 16 prepositions.
@@ -244,7 +278,7 @@ $prepositioner = Factory::build('romanian');
 ### EmptyLanguage
 
 ```php
-class EmptyLanguage implements LanguageInterface
+final class EmptyLanguage implements LanguageInterface
 ```
 
 A language implementation with no prepositions. Useful for testing or when you need a Prepositioner instance that doesn't modify text.
@@ -262,10 +296,24 @@ $result = $prepositioner->formatText('Any text'); // Returns unchanged
 
 ## Exception Classes
 
+Every exception the package throws implements `PrepositionerExceptionInterface` (extends `\Throwable`), so one `catch` handles all of them:
+
+```php
+<?php
+
+use Tomaj\Prepositioner\PrepositionerExceptionInterface;
+
+try {
+    $result = Factory::build($language)->formatText($text);
+} catch (PrepositionerExceptionInterface $e) {
+    // unknown language or a regex failure
+}
+```
+
 ### PrepositionerException
 
 ```php
-class PrepositionerException extends \Exception
+final class PrepositionerException extends \RuntimeException implements PrepositionerExceptionInterface
 ```
 
 Thrown when regex processing fails in the `formatText()` method.
@@ -294,7 +342,7 @@ try {
 ### LanguageNotExistsException
 
 ```php
-class LanguageNotExistsException extends \Exception
+final class LanguageNotExistsException extends \InvalidArgumentException implements PrepositionerExceptionInterface
 ```
 
 Thrown by `Factory::build()` when:
@@ -341,14 +389,16 @@ The library does not define any public constants. The default escape string `'##
 
 ### Factory::build()
 
-The only public static method in the library. See [Factory Class](#factory-class) above.
+The main public static method in the library (the other one is `Language::fromName()`). See [Factory Class](#factory-class) above.
 
 ## Namespace Structure
 
 ```
 Tomaj\Prepositioner\
-├── Prepositioner                    (main class)
+├── Prepositioner                    (main class, final readonly)
 ├── Factory                          (factory class)
+├── Language                         (enum of the built-in languages)
+├── PrepositionerExceptionInterface  (implemented by every exception)
 ├── PrepositionerException           (exception)
 ├── LanguageNotExistsException       (exception)
 └── Language\
