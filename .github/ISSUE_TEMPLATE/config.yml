@@ -1,5 +1,8 @@
 blank_issues_enabled: true
 contact_links:
-  - name: 🔒 Security Issue
-    url: https://github.com/tomaj/prepositioner/security/policy
-    about: Please report security vulnerabilities through our Security Policy
+  - name: Security vulnerability
+    url: https://github.com/tomaj/prepositioner/security/advisories/new
+    about: Report a vulnerability in private. See SECURITY.md for supported versions. Do not open a public issue.
+  - name: Documentation
+    url: https://tomaj.github.io/prepositioner/
+    about: Guides, examples and the API reference.

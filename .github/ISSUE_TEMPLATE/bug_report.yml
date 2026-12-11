@@ -1,0 +1,99 @@
+name: Bug report
+description: Report a defect or unexpected behaviour in prepositioner
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug.
+
+        If this is a security vulnerability, do not continue. Report it privately at https://github.com/tomaj/prepositioner/security/advisories/new (see SECURITY.md).
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Bug description
+      description: What went wrong?
+      placeholder: A non-breaking space is inserted inside...
+    validations:
+      required: true
+
+  - type: textarea
+    id: input
+    attributes:
+      label: Input text
+      description: The smallest text or HTML that shows the problem.
+      render: html
+      placeholder: |
+        <p>Text v článku</p>
+    validations:
+      required: true
+
+  - type: textarea
+    id: code
+    attributes:
+      label: Code sample
+      description: How you call prepositioner.
+      render: php
+      placeholder: |
+        echo Factory::build('slovak')->formatText($text);
+    validations:
+      required: false
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected output
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual output
+      description: What happened instead? Include the exception message if there is one.
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: prepositioner version
+      description: The version from composer, for example 4.0.0.
+      placeholder: "4.0.0"
+    validations:
+      required: true
+
+  - type: input
+    id: php-version
+    attributes:
+      label: PHP version
+      description: Output of `php -v`.
+      placeholder: "8.4"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      description: Which language is involved?
+      options:
+        - Slovak
+        - Czech
+        - Romanian
+        - Empty
+        - Custom language / own prepositions list
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and this is not a duplicate
+          required: true
+        - label: This is not a security vulnerability
+          required: true

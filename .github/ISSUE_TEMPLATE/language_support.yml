@@ -1,0 +1,45 @@
+name: Language support
+description: Request support for a new language
+title: "[Language]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A language is a list of short words (mostly prepositions and conjunctions) that must not stay alone at the end of a line. See https://tomaj.github.io/prepositioner/guide/adding-language for how languages are added.
+
+  - type: input
+    id: language
+    attributes:
+      label: Language
+      placeholder: Polish
+    validations:
+      required: true
+
+  - type: textarea
+    id: prepositions
+    attributes:
+      label: Words to bind to the following word
+      description: One-letter, two-letter and longer words, ideally with a source (a typography rule or a style guide).
+      placeholder: |
+        1 letter: a, i, o, u, w, z
+        2 letters: do, na, od, po, ze
+        Source: ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: sample
+    attributes:
+      label: Sample text
+      description: A sentence or two in the language, and where the non-breaking spaces belong.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contribution
+      options:
+        - label: I can open a pull request with the language class, its tests and the docs
+          required: false

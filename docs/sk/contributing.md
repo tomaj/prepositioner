@@ -22,7 +22,7 @@ V hlásení chyby uveďte:
 - vaše prostredie (verzia PHP, operačný systém a pod.),
 - ukážky kódu, ak sú relevantné.
 
-[Nahlásiť chybu →](https://github.com/tomaj/prepositioner/issues/new?template=bug_report.md)
+[Nahlásiť chybu →](https://github.com/tomaj/prepositioner/issues/new?template=bug_report.yml)
 
 ### Návrhy nových funkcií
 
@@ -34,13 +34,13 @@ V návrhu uveďte:
 - príklady, ako by sa používala,
 - prečo by bola užitočná.
 
-[Navrhnúť funkciu →](https://github.com/tomaj/prepositioner/issues/new?template=feature_request.md)
+[Navrhnúť funkciu →](https://github.com/tomaj/prepositioner/issues/new?template=feature_request.yml)
 
 ### Podpora ďalšieho jazyka
 
 Chcete pridať podporu nového jazyka? Pozrite si návod [Pridanie jazyka](/sk/guide/adding-language).
 
-[Požiadať o podporu jazyka →](https://github.com/tomaj/prepositioner/issues/new?template=language_support.md)
+[Požiadať o podporu jazyka →](https://github.com/tomaj/prepositioner/issues/new?template=language_support.yml)
 
 ### Príspevky do kódu
 
@@ -150,7 +150,7 @@ Projekt sa riadi [kódexom správania Contributor Covenant](https://github.com/t
 
 ## Bezpečnostné problémy
 
-Ak objavíte bezpečnostnú zraniteľnosť, napíšte prosím na tomasmajer@gmail.com a nezakladajte verejné issue. Podrobnosti nájdete v [SECURITY.md](https://github.com/tomaj/prepositioner/blob/master/SECURITY.md).
+Bezpečnostné zraniteľnosti nehláste vo verejných issues. Použite [súkromné hlásenie zraniteľností](https://github.com/tomaj/prepositioner/security/advisories/new), a ak to nejde, napíšte na tomasmajer@gmail.com. Potvrdenie dostanete do 14 dní; podporované verzie a koordinované zverejnenie opisuje [SECURITY.md](https://github.com/tomaj/prepositioner/blob/master/SECURITY.md).
 
 ## Licencia
 

@@ -22,7 +22,7 @@ When reporting a bug, include:
 - Your environment (PHP version, OS, etc.)
 - Code samples if applicable
 
-[Report a bug →](https://github.com/tomaj/prepositioner/issues/new?template=bug_report.md)
+[Report a bug →](https://github.com/tomaj/prepositioner/issues/new?template=bug_report.yml)
 
 ### Suggesting Features
 
@@ -34,13 +34,13 @@ When suggesting a feature, include:
 - Examples of how it would be used
 - Why this enhancement would be useful
 
-[Request a feature →](https://github.com/tomaj/prepositioner/issues/new?template=feature_request.md)
+[Request a feature →](https://github.com/tomaj/prepositioner/issues/new?template=feature_request.yml)
 
 ### Adding Language Support
 
 Want to add support for a new language? Check out our [Adding a Language Guide](/guide/adding-language).
 
-[Request language support →](https://github.com/tomaj/prepositioner/issues/new?template=language_support.md)
+[Request language support →](https://github.com/tomaj/prepositioner/issues/new?template=language_support.yml)
 
 ### Contributing Code
 
@@ -150,7 +150,7 @@ This project adheres to the [Contributor Covenant Code of Conduct](https://githu
 
 ## Security Issues
 
-If you discover a security vulnerability, please email tomasmajer@gmail.com instead of using the issue tracker. See [SECURITY.md](https://github.com/tomaj/prepositioner/blob/master/SECURITY.md) for details.
+Do not report security vulnerabilities in public issues. Use [private vulnerability reporting](https://github.com/tomaj/prepositioner/security/advisories/new), or email tomasmajer@gmail.com if you cannot. You will get an acknowledgement within 14 days; see [SECURITY.md](https://github.com/tomaj/prepositioner/blob/master/SECURITY.md) for the supported versions and coordinated disclosure.
 
 ## License
 

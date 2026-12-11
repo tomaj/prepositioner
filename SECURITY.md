@@ -2,50 +2,47 @@
 
 ## Supported Versions
 
-Only the latest major version receives security updates.
+Security fixes are provided for the lines below.
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 4.x     | :white_check_mark: |
-| 3.x     | :x:                |
-| < 3.0   | :x:                |
+| Version | Supported |
+| ------- | --------- |
+| 5.x     | Yes, once 5.0.0 is released: bug fixes and security fixes |
+| 4.x     | Bug fixes and security fixes until 5.0.0 is released, then security fixes only for six months |
+| < 4.0   | No |
+
+4.x is the current stable line. When 5.0.0 is released, 4.x gets fixes for security vulnerabilities only, for six months after the 5.0.0 release; there is no 4.x maintenance branch, so a fix is released from one created from the `4.0.0` tag. Versions older than 4.0 do not receive security updates.
 
 ## Reporting a Vulnerability
 
-If you discover a security vulnerability, please report it responsibly:
+Do not open a public GitHub issue for a security vulnerability.
 
-### Private Vulnerability Reporting (Recommended)
+The preferred way to report a vulnerability is [GitHub private vulnerability reporting](https://github.com/tomaj/prepositioner/security/advisories/new).
 
-Use GitHub's [Private Vulnerability Reporting](https://docs.github.com/en/code-security/security-advisories/guidance-on-reporting-and-writing/privately-reporting-a-security-vulnerability) feature to submit your report directly and securely.
-
-### Email
-
-Alternatively, email security concerns to: **tomasmajer@gmail.com**
+If you cannot use private vulnerability reporting, email the details to **tomasmajer@gmail.com**.
 
 Please include:
-- Description of the vulnerability
-- Steps to reproduce the issue
-- Potential impact
-- Suggested fix (if any)
 
-## Response Timeline
+- A description of the vulnerability
+- Steps to reproduce, or a proof of concept (the input text and the language)
+- The prepositioner and PHP versions
+- The potential impact
+- A suggested fix, if you have one
 
-- **Initial Response**: Within 48 hours
-- **Status Update**: Within 7 days
-- **Fix Timeline**: Depends on severity (critical issues prioritized)
+### Response
 
-## What to Expect
+You will receive an acknowledgement within 14 days.
 
-- We will acknowledge your report and work with you to understand the issue
-- We will keep you informed of our progress
-- Once fixed, we will publicly credit you (unless you prefer to remain anonymous)
-- Security advisories will be published for confirmed vulnerabilities
+### Coordinated disclosure
 
-## Scope
+We follow coordinated disclosure. Please give us time to prepare a fix before discussing the issue in public.
 
-This library has **zero runtime dependencies** and minimal attack surface. Security concerns typically involve:
-- Input validation and sanitization
-- Regular expression denial of service (ReDoS)
-- Unexpected behavior with malformed input
+When a fix is ready, we publish a [GitHub Security Advisory](https://github.com/tomaj/prepositioner/security/advisories) and record the security fix in the [CHANGELOG](CHANGELOG.md).
 
-Thank you for helping keep this project secure!
+## Security considerations
+
+prepositioner has no runtime dependencies. It rewrites text with regular expressions, usually HTML that is then printed without escaping (`{$text|prepositions|noescape}`):
+
+- **Not a sanitizer.** `formatText()` keeps the markup it gets, including `<script>` and event handler attributes. Run untrusted HTML through an HTML sanitizer first; formatting does not make it safe, and printing the result unescaped is only as safe as the input.
+- **Large input (ReDoS, PCRE limits).** The patterns are linear in practice, but very large inputs can hit `pcre.backtrack_limit` or the JIT stack limit. `formatText()` then throws `PrepositionerException` instead of returning partial text; limit the input size or catch the exception and fall back to the original text.
+- **HTML-preserving regex.** Tags and attributes are recognised by a lookahead, not an HTML parser. Malformed markup (a stray `>` in text, unquoted attributes containing `>`) can make a replacement land in an attribute value. The content of `<script>`, `<style>`, `<pre>`, `<code>`, `<kbd>`, `<samp>`, `<textarea>` and HTML comments is never changed.
+- **Escape string.** The `$escapeString` (default `#####`) is regex-quoted, but text that contains it around a preposition loses the markers. Do not let untrusted users choose the escape string.

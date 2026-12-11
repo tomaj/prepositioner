@@ -12,6 +12,7 @@ Updates should follow the [Keep a CHANGELOG](http://keepachangelog.com/) princip
 - Slovak translation of the documentation site ([#28](https://github.com/tomaj/prepositioner/issues/28))
 
 ### Changed
+- Project files at the shared baseline: README with the baseline badges and a minimal example (framework integrations live in the docs), `UPGRADE-4.0.md` (moved out of the README), `RELEASING.md`, `.editorconfig`, YAML issue forms (bug, feature, language support), PR template, `SECURITY.md` with private reporting, 14-day acknowledgement and coordinated disclosure; `composer.json` has `homepage` and `support.docs`, the `archive` block is gone and `.gitattributes` is the only export list (the dist archive now includes `CHANGELOG.md` and the `UPGRADE-*.md` files) ([#18](https://github.com/tomaj/prepositioner/issues/18))
 - **BREAKING CHANGE**: All classes are `final` (`Factory`, `Prepositioner`, the language classes and both exceptions) and `Prepositioner` is `readonly`. Implement `LanguageInterface` instead of extending a language class, wrap `Prepositioner` instead of extending it; see `UPGRADE-5.0.md` ([#22](https://github.com/tomaj/prepositioner/issues/22))
 - **BREAKING CHANGE**: `LanguageNotExistsException` extends `InvalidArgumentException` instead of `Exception` (still an `Exception`, so existing `catch` blocks keep working) ([#22](https://github.com/tomaj/prepositioner/issues/22))
 - **BREAKING CHANGE**: Minimum PHP version is now 8.4 ([#21](https://github.com/tomaj/prepositioner/issues/21))
