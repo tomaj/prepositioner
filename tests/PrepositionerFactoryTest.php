@@ -31,11 +31,15 @@ class PrepositionerFactoryTest extends TestCase
 
     public function testFactoryThrowExceptionOnUnknownLanguage(): void
     {
-        self::expectException(LanguageNotExistsException::class);
-        self::expectExceptionMessage(
-            "Language class '\\Tomaj\\Prepositioner\\Language\\NonexistentLanguage' does not exist",
-        );
-        Factory::build('nonexistent');
+        try {
+            Factory::build('nonexistent');
+            self::fail('An unknown language must throw');
+        } catch (LanguageNotExistsException $e) {
+            self::assertSame(
+                "Language class '\\Tomaj\\Prepositioner\\Language\\NonexistentLanguage' does not exist",
+                $e->getMessage(),
+            );
+        }
     }
 
     public function testFactoryBuildsSlovakLanguage(): void
@@ -86,11 +90,15 @@ class PrepositionerFactoryTest extends TestCase
     {
         require_once __DIR__ . '/Fixtures/InvalidLanguage.php';
 
-        self::expectException(LanguageNotExistsException::class);
-        self::expectExceptionMessage(
-            "Language class '\\Tomaj\\Prepositioner\\Language\\InvalidLanguage' must implement LanguageInterface",
-        );
-        Factory::build('invalid');
+        try {
+            Factory::build('invalid');
+            self::fail('A class without LanguageInterface must be rejected');
+        } catch (LanguageNotExistsException $e) {
+            self::assertSame(
+                "Language class '\\Tomaj\\Prepositioner\\Language\\InvalidLanguage' must implement LanguageInterface",
+                $e->getMessage(),
+            );
+        }
     }
 
     public function testFactoryBuildsCustomLanguageClassByName(): void
