@@ -11,6 +11,11 @@ final readonly class Prepositioner
     private const string SPACE_CHARACTER = '&nbsp;';
 
     /**
+     * Elements whose content is code or must keep its exact text; it is returned unchanged.
+     */
+    private const array PROTECTED_ELEMENTS = ['script', 'style', 'pre', 'code', 'kbd', 'samp', 'textarea'];
+
+    /**
      * @param array<int, string> $prepositionsArray
      */
     public function __construct(
@@ -46,6 +51,21 @@ final readonly class Prepositioner
 
         // Main pattern with Unicode support (/u modifier)
         $pattern = "/(\s|^|>|;|{$quotationMarks})({$prepositions})\s+(?=[^>]*(<|$))/iu";
+        $escapePattern = "/{$quotedEscapeString}({$prepositions}){$quotedEscapeString}/iu";
+
+        // Even indexes are text outside the protected elements, odd indexes the protected elements
+        $parts = $this->splitProtectedElements($text);
+        foreach ($parts as $index => $part) {
+            if ($index % 2 === 0) {
+                $parts[$index] = $this->formatSegment($part, $pattern, $escapePattern);
+            }
+        }
+
+        return implode('', $parts);
+    }
+
+    private function formatSegment(string $text, string $pattern, string $escapePattern): string
+    {
         $replacement = '$1$2' . self::SPACE_CHARACTER;
 
         // Apply replacement twice to handle consecutive prepositions
@@ -53,9 +73,30 @@ final readonly class Prepositioner
         $text = $this->safePregReplace($pattern, $replacement, $text);
 
         // Remove escape markers
-        $escapePattern = "/{$quotedEscapeString}({$prepositions}){$quotedEscapeString}/iu";
-
         return $this->safePregReplace($escapePattern, '$1', $text);
+    }
+
+    /**
+     * Splits the text on HTML comments and on the protected elements (an unclosed one runs to the end).
+     * The pattern only looks for ASCII markup, so it runs without /u: malformed UTF-8 is reported by
+     * the replacement afterwards, as before.
+     *
+     * @return list<string>
+     */
+    private function splitProtectedElements(string $text): array
+    {
+        $elements = array_map(
+            static fn(string $name): string => "<{$name}(?=[\\s>\/])[^>]*>.*?(?:<\/{$name}\\s*>|\\z)",
+            self::PROTECTED_ELEMENTS,
+        );
+        $pattern = '/(<!--.*?(?:-->|\z)|' . implode('|', $elements) . ')/is';
+
+        $parts = preg_split($pattern, $text, -1, PREG_SPLIT_DELIM_CAPTURE);
+        if ($parts === false) {
+            throw new PrepositionerException('preg_split failed: ' . $this->getPregErrorMessage(preg_last_error()));
+        }
+
+        return $parts;
     }
 
     private function safePregReplace(string $pattern, string $replacement, string $subject): string

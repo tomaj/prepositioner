@@ -8,6 +8,7 @@ Checklist:
 - Classes are `final`, `Prepositioner` is `readonly`: [Final classes](#classes-are-final).
 - `LanguageNotExistsException` extends `InvalidArgumentException`: [Exceptions](#exceptions).
 - New, optional: the `Language` enum: [Language enum](#language-enum).
+- Code elements and comments are no longer formatted: [Output changes](#output-changes).
 
 ## Requirements
 
@@ -107,3 +108,7 @@ use Tomaj\Prepositioner\Language;
 
 $prepositioner = Factory::build(Language::Slovak);
 ```
+
+## Output changes
+
+`formatText()` returns the content of `<script>`, `<style>`, `<pre>`, `<code>`, `<kbd>`, `<samp>`, `<textarea>` and HTML comments unchanged; 4.x inserted `&nbsp;` there too, which broke inline JavaScript/CSS. Text outside these elements is formatted as before. If you stored formatted HTML and compare it with new output (caches, snapshot tests), expect differences inside these elements only.

@@ -37,7 +37,7 @@ $prepositioner = new Prepositioner(['a', 'v', 'o'], '***'); // Custom escape str
 public function formatText(string $text): string
 ```
 
-Spracuje vstupný text a medzery za predložkami nahradí nezalomiteľnými medzerami.
+Spracuje vstupný text a medzery za predložkami nahradí nezalomiteľnými medzerami. HTML značky a atribúty zachová; obsah `<script>`, `<style>`, `<pre>`, `<code>`, `<kbd>`, `<samp>`, `<textarea>` a HTML komentárov vráti bez zmeny (od verzie 5.0).
 
 **Parametre:**
 - `$text` (string) – text na spracovanie
