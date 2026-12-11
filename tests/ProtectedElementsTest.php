@@ -123,6 +123,31 @@ final class ProtectedElementsTest extends TestCase
         );
     }
 
+    public function testOpeningTagWithoutItsEndIsLeftUntouchedToTheEnd(): void
+    {
+        // Matching to the end keeps the split linear on hostile input like "<script <script <script …"
+        self::assertSame(
+            'v&nbsp;dome <pre class="x" v dome <script v dome',
+            $this->prepositioner->formatText('v dome <pre class="x" v dome <script v dome'),
+        );
+        $hostile = str_repeat('<script ', 200_000);
+        self::assertSame($hostile, $this->prepositioner->formatText($hostile));
+    }
+
+    public function testLargeElementsDoNotHitThePcreBacktrackLimit(): void
+    {
+        // An inline script or style with a data URI easily exceeds pcre.backtrack_limit (1 000 000) bytes
+        $content = str_repeat('var a = "v dome"; <b> - ', 60_000);
+        foreach (["<script>{$content}</script>", "<!--{$content}-->", "<style>{$content}</style>"] as $html) {
+            self::assertSame("{$html} v&nbsp;dome", $this->prepositioner->formatText("{$html} v dome"));
+        }
+    }
+
+    public function testMalformedUtf8InsideProtectedElementsIsReturnedUnchanged(): void
+    {
+        self::assertSame("<code>\xFF a b</code> a&nbsp;b", $this->prepositioner->formatText("<code>\xFF a b</code> a b"));
+    }
+
     public function testMalformedUtf8OutsideProtectedElementsStillThrows(): void
     {
         try {

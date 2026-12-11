@@ -77,26 +77,52 @@ final readonly class Prepositioner
     }
 
     /**
-     * Splits the text on HTML comments and on the protected elements (an unclosed one runs to the end).
-     * The pattern only looks for ASCII markup, so it runs without /u: malformed UTF-8 is reported by
-     * the replacement afterwards, as before.
+     * Splits the text on HTML comments and on the protected elements; an unclosed one (or an opening tag
+     * without its ">") runs to the end. Only the starts and ends are found with regular expressions, never
+     * a pattern that steps over the content, so large elements don't hit the PCRE backtrack limit and hostile
+     * input stays linear. The patterns look for ASCII markup only, so they run without /u: malformed UTF-8
+     * outside the protected parts is reported by the replacement afterwards, inside them it is kept as is.
      *
-     * @return list<string>
+     * @return list<string> text outside the protected parts at even indexes, the protected parts at odd ones
      */
     private function splitProtectedElements(string $text): array
     {
-        $elements = array_map(
-            static fn(string $name): string => "<{$name}(?=[\\s>\/])[^>]*>.*?(?:<\/{$name}\\s*>|\\z)",
-            self::PROTECTED_ELEMENTS,
-        );
-        $pattern = '/(<!--.*?(?:-->|\z)|' . implode('|', $elements) . ')/is';
+        $elements = implode('|', self::PROTECTED_ELEMENTS);
+        $startPattern = "/<(?:!--|({$elements})(?=[\\s>\/])[^>]*+(?:>|\\z))/i";
+        $length = strlen($text);
+        $parts = [];
+        $offset = 0;
 
-        $parts = preg_split($pattern, $text, -1, PREG_SPLIT_DELIM_CAPTURE);
-        if ($parts === false) {
-            throw new PrepositionerException('preg_split failed: ' . $this->getPregErrorMessage(preg_last_error()));
+        while (($start = $this->safePregMatch($startPattern, $text, $offset)) !== null) {
+            [$opening, $position] = $start[0];
+            $contentStart = $position + strlen($opening);
+            $name = $start[1][0] ?? '';
+            $closePattern = $name === '' ? '/-->/' : "/<\\/{$name}\\s*>/i";
+            $close = $this->safePregMatch($closePattern, $text, $contentStart);
+            $end = $close === null ? $length : $close[0][1] + strlen($close[0][0]);
+
+            $parts[] = substr($text, $offset, $position - $offset);
+            $parts[] = substr($text, $position, $end - $position);
+            $offset = $end;
         }
+        $parts[] = substr($text, $offset);
 
         return $parts;
+    }
+
+    /**
+     * The first match at or after $offset with byte offsets, null when there is none.
+     *
+     * @return array<array{string, int}>|null
+     */
+    private function safePregMatch(string $pattern, string $text, int $offset): ?array
+    {
+        $result = preg_match($pattern, $text, $match, PREG_OFFSET_CAPTURE, $offset);
+        if ($result === false) {
+            throw new PrepositionerException('preg_match failed: ' . $this->getPregErrorMessage(preg_last_error()));
+        }
+
+        return $result === 1 ? $match : null;
     }
 
     private function safePregReplace(string $pattern, string $replacement, string $subject): string
