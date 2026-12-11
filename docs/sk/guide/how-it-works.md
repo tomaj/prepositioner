@@ -42,10 +42,12 @@ $prepositions = implode('|', $quotedPrepositions); // "a|v|o"
 Hlavný vzor, ktorý hľadá predložky:
 
 ```regex
-/(\s|^|>|;|quotationMarks)(prepositions)\s+(?=[^>]*(<|$))/iu
+/(?:>|(?<![^<>]))[^<>]++(?=>)(*SKIP)(*FAIL)|(\s|^|>|;|quotationMarks)(prepositions)\s+/iu
 ```
 
 Po častiach:
+
+- `(?:>|(?<![^<>]))[^<>]++(?=>)(*SKIP)(*FAIL)` – preskočí text vnútri HTML značky, pozrite [Preskakovanie textu vnútri značiek](#preskakovanie-textu-vnutri-znaciek)
 
 - `(\s|^|>|;|quotationMarks)` – zodpovedá jednému z:
   - `\s` – biely znak
@@ -57,8 +59,6 @@ Po častiach:
 - `(prepositions)` – ktorákoľvek z predložiek
 
 - `\s+` – jedna alebo viac medzier za predložkou
-
-- `(?=[^>]*(<|$))` – výhľadová podmienka (lookahead), ktorá zaručí, že nie sme vnútri HTML značky
 
 - príznaky `/iu`:
   - `i` – nezáleží na veľkosti písmen
@@ -113,11 +113,11 @@ Pri spracovaní HTML treba zaručiť, že:
 2. predložky v HTML atribútoch sa **nenahrádzajú**,
 3. nahrádzajú sa iba predložky v samotnom texte.
 
-### Riešenie výhľadovou podmienkou
+### Preskakovanie textu vnútri značiek
 
-Výhľadová podmienka `(?=[^>]*(<|$))` zaručí, že vzor zachytí iba predložky:
-- za ktorými nasledujú znaky iné ako `>` (nie sme vnútri značky),
-- až po `<` (začiatok ďalšej značky) alebo koniec reťazca.
+Predložka je vnútri značky, keď prvý znak `<` alebo `>` za ňou je `>`. Taký text nájde prvá alternatíva vzoru, `(?:>|(?<![^<>]))[^<>]++(?=>)(*SKIP)(*FAIL)`: hneď za `<` alebo `>` (alebo na začiatku textu), prípadne na znaku `>`, vezme text po najbližší `<` alebo `>`, a ak je ním `>`, preskočí ho bez zhody (`(*SKIP)(*FAIL)` pokračuje v hľadaní od tohto `>`). Všetko ostatné je text mimo značiek, v ktorom predložky nahradí druhá alternatíva.
+
+Alternatíva sa skúša iba na týchto miestach, takže každú časť textu prečíta konštantný počet ráz a `formatText()` trvá úmerne dĺžke textu.
 
 Príklad:
 
@@ -265,6 +265,6 @@ Vzor sa na text použije dvakrát, aby sa ošetrili predložky idúce za sebou. 
 - ukladanie výsledkov do cache,
 - escapovacie značky na preskočenie častí, ktoré spracovať netreba.
 
-### Zložitosť HTML
+### Lineárny čas
 
-Výhľadová podmienka pri spracovaní HTML niečo stojí. Ak potrebujete maximálny výkon a spracúvate iba čistý text, zvážte prepositioner s jednoduchšími vzormi.
+Čas rastie lineárne s dĺžkou textu, s HTML aj bez neho: megabajt textu trvá niekoľko desiatok milisekúnd. Verzie pred 5.0 overovali „nie sme vnútri značky“ výhľadovou podmienkou (lookahead), ktorá za každou predložkou prehľadávala text po najbližšiu značku, a pri dlhých textoch bez značiek boli pomalé ([#47](https://github.com/tomaj/prepositioner/issues/47)).

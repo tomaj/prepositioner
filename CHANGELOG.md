@@ -26,6 +26,7 @@ Updates should follow the [Keep a CHANGELOG](http://keepachangelog.com/) princip
 ### Fixed
 - Docs toolchain: `vitepress` pinned to 1.6.4 with `vite` overridden to `^6.4.5` and `esbuild` 0.28.2, which clears the open vite/esbuild Dependabot alerts in `docs/package-lock.json` ([#26](https://github.com/tomaj/prepositioner/issues/26))
 - `formatText()` no longer inserts `&nbsp;` into the content of `<script>`, `<style>`, `<pre>`, `<code>`, `<kbd>`, `<samp>`, `<textarea>` and HTML comments, which broke inline JavaScript/CSS and changed code samples ([#29](https://github.com/tomaj/prepositioner/issues/29))
+- `formatText()` runs in linear time on long texts; it used to slow down quadratically on long texts without HTML tags, and a long run of whitespace inside a tag made it throw `PrepositionerException` (backtrack limit). The output is unchanged ([#47](https://github.com/tomaj/prepositioner/issues/47))
 
 ## [4.0.0] - 2026-10-01
 
