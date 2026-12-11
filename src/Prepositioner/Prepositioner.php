@@ -53,7 +53,8 @@ final readonly class Prepositioner
         // is ">") is left alone: the first alternative skips such a run of text in one step, from its start or
         // from the ">" before it, to the ">" that closes it. It is tried only at those positions, so every run is
         // scanned at most twice and the time stays linear (a lookahead after each preposition scanned to the next
-        // tag every time, which was quadratic on long text without tags).
+        // tag every time, which was quadratic on long text without tags). This assumes prepositions contain no "<" or
+        // ">"; none of the built-in languages does.
         $insideTag = '(?:>|(?<![^<>]))[^<>]++(?=>)(*SKIP)(*FAIL)';
         $pattern = "/{$insideTag}|(\s|^|>|;|{$quotationMarks})({$prepositions})\s+/iu";
         $escapePattern = "/{$quotedEscapeString}({$prepositions}){$quotedEscapeString}/iu";
