@@ -3,15 +3,20 @@
   "version": "1.0.0",
   "description": "Documentation for tomaj/prepositioner",
   "private": true,
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "docs:dev": "vitepress dev",
     "docs:build": "vitepress build",
     "docs:preview": "vitepress preview"
   },
-  "keywords": [],
-  "author": "",
   "license": "MIT",
   "devDependencies": {
-    "vitepress": "^1.5.0"
+    "esbuild": "0.28.2",
+    "vitepress": "1.6.4"
+  },
+  "overrides": {
+    "vite": "^6.4.5"
   }
 }
