@@ -18,12 +18,13 @@ final class Factory
     {
         if (is_string($language)) {
             $builtIn = Language::fromName($language);
-            $definition = $builtIn?->definition() ?? self::customLanguage($language);
-        } else {
-            $definition = $language->definition();
+            if (!$builtIn instanceof Language) {
+                return new Prepositioner(self::customLanguage($language)->prepositions(), $escapeString);
+            }
+            $language = $builtIn;
         }
 
-        return new Prepositioner($definition->prepositions(), $escapeString);
+        return new Prepositioner($language->definition()->prepositions(), $escapeString);
     }
 
     private static function customLanguage(string $language): LanguageInterface

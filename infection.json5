@@ -47,14 +47,6 @@
                 "Tomaj\\Prepositioner\\Prepositioner::formatText"
             ]
         },
-        "Coalesce": {
-            ignore: [
-                // Equivalent: with "customLanguage() ?? Language::fromName()" the class-name
-                // fallback finds the same built-in class (PHP class names ignore case, and the
-                // file lookup succeeds on case-insensitive file systems or once the class is loaded)
-                "Tomaj\\Prepositioner\\Factory::build"
-            ]
-        },
         "MatchArmRemoval": {
             ignore: [
                 // Error message match arms are only used when specific PCRE errors occur

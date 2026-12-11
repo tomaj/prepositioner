@@ -6,6 +6,7 @@ namespace Tomaj\Prepositioner\Tests;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Tomaj\Prepositioner\Factory;
 use Tomaj\Prepositioner\Language;
@@ -71,10 +72,16 @@ final class LanguageEnumTest extends TestCase
         self::assertSame('v dome', Factory::build(Language::Slovak, '@@')->formatText('@@v@@ dome'));
     }
 
+    /**
+     * A fresh process, so the language classes are not loaded yet: the 4.x class-name lookup
+     * found 'SLOVAKLanguage' only on case-insensitive file systems or after SlovakLanguage was loaded.
+     */
+    #[RunInSeparateProcess]
     public function testFactoryBuildsBuiltInLanguageByNameInAnyLetterCase(): void
     {
+        self::assertFalse(class_exists(SlovakLanguage::class, false));
+        self::assertFalse(class_exists(CzechLanguage::class, false));
         self::assertSame('za&nbsp;domom', Factory::build('SLOVAK')->formatText('za domom'));
-        self::assertSame('před&nbsp;domem', Factory::build('Czech')->formatText('před domem'));
+        self::assertSame('před&nbsp;domem', Factory::build('cZECH')->formatText('před domem'));
     }
-
 }
