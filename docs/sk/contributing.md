@@ -131,7 +131,7 @@ composer infection
 ## Pravidlá testovania
 
 - každú novú funkciu pokryte testami,
-- pokrytie kódu udržte alebo zlepšite (cieľ: ≥ 90 %),
+- pokrytie príkazov udržte na 95 % a viac (pod touto hranicou CI zlyhá) a skóre mutačného testovania (MSI) na 95 % a viac,
 - testovacie metódy pomenúvajte zrozumiteľne,
 - pokryte hraničné prípady a chybové stavy,
 - na testovacích triedach používajte atribúty `#[CoversClass(...)]`.

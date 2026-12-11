@@ -131,7 +131,7 @@ composer infection
 ## Testing Guidelines
 
 - Write tests for all new features
-- Maintain or improve code coverage (target: ≥90%)
+- Keep statement coverage at 95 % or more (CI fails below it) and mutation score (MSI) at 95 % or more
 - Use meaningful test method names
 - Cover edge cases and error conditions
 - Use `#[CoversClass(...)]` attributes on test classes

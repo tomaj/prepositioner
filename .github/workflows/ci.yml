@@ -68,7 +68,7 @@ jobs:
       if: matrix.php == '8.6' && matrix.dependency-version == ''
       run: XDEBUG_MODE=coverage vendor/bin/phpunit --coverage-clover build/logs/clover.xml --coverage-html build/coverage
 
-    - name: Require 90% statement coverage
+    - name: Require 95% statement coverage
       if: matrix.php == '8.6' && matrix.dependency-version == ''
       run: |
         php -r '
@@ -78,8 +78,8 @@ jobs:
           $covered = (int) $metrics["coveredstatements"];
           $percent = $statements === 0 ? 0 : ($covered / $statements) * 100;
           echo sprintf("Statements: %d/%d (%.2f%%)\n", $covered, $statements, $percent);
-          if ($percent < 90) {
-              fwrite(STDERR, "Statement coverage is below 90%.\n");
+          if ($percent < 95) {
+              fwrite(STDERR, "Statement coverage is below 95%.\n");
               exit(1);
           }
         '
